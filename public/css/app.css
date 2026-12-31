@@ -216,3 +216,28 @@ section{margin:48px 0}
 
 .logo-mark{width:38px;height:38px;border-radius:11px;vertical-align:-9px;margin-right:8px}
 .brand .logo-mark{width:42px;height:42px;margin:0}
+
+/* testimonial carousel */
+.carousel{position:relative}
+.car-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px;scrollbar-width:none}
+.car-track::-webkit-scrollbar{display:none}
+.quote{flex:0 0 min(380px,86vw);scroll-snap-align:start;display:flex;flex-direction:column}
+.quote .stars{color:#f5b301;font-size:19px;letter-spacing:3px}
+.quote p{font-size:17px;color:#2c4638;margin:12px 0 20px}
+.q-who{display:flex;gap:12px;align-items:center;margin-top:auto}
+.q-ava{width:48px;height:48px;border-radius:50%;font-family:'Baloo Da 2',sans-serif;font-size:20px;font-weight:800}
+.q-who b{display:block;line-height:1.3}.q-who small{color:var(--muted);font-weight:700}
+.car-nav{display:flex;align-items:center;justify-content:center;gap:16px}
+.car-btn{width:46px;height:46px;border-radius:50%;border:2px solid var(--forest);background:#fff;color:var(--forest);font-size:26px;line-height:1;cursor:pointer;transition:.18s}
+.car-btn:hover{background:var(--forest);color:#fff}
+.car-dots{display:flex;gap:7px}.car-dots button{width:10px;height:10px;border-radius:999px;border:0;background:#cfe0cf;cursor:pointer;padding:0;transition:.25s}
+.car-dots button.on{width:28px;background:var(--lime2)}
+/* client / shop logo carousel */
+.logo-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);padding:6px 0}
+.logo-track{display:flex;gap:16px;width:max-content;animation:scroll 30s linear infinite}
+.logo-marquee:hover .logo-track{animation-play-state:paused}
+.shop-logo{display:inline-flex;align-items:center;gap:11px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:11px 24px 11px 12px;font-family:'Baloo Da 2',sans-serif;font-size:19px;font-weight:700;color:var(--forest);box-shadow:0 8px 20px rgba(11,61,46,.08);white-space:nowrap}
+.shop-logo i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
+.sl1 i{background:linear-gradient(135deg,#19b36b,#0e7a4d)}.sl2 i{background:linear-gradient(135deg,#ff9a5c,#f06423)}
+.sl3 i{background:linear-gradient(135deg,#4da3ff,#2563eb)}.sl4 i{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+.sl5 i{background:linear-gradient(135deg,#f472b6,#db2777)}.sl6 i{background:linear-gradient(135deg,#2dd4bf,#0d9488)}

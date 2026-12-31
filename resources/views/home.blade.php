@@ -103,6 +103,44 @@ $features=[
 <div class="card b2 reveal"><h3>🛡 গ্যারান্টি</h3><p>ইনস্টলেশনের ৭ দিনের মধ্যে সফটওয়্যার কাজ না করলে সম্পূর্ণ টাকা ফেরত (শর্ত প্রযোজ্য)।</p></div>
 </div></section>
 
+
+<section id="testimonials">
+<div class="sec-head reveal"><span class="eyebrow">দোকানদারদের কথা</span>
+<h2>যারা ব্যবহার করছেন, <span class="hl">তাদের অভিজ্ঞতা</span></h2></div>
+<div class="carousel reveal" data-carousel>
+<div class="car-track">
+@php
+$quotes=[
+ ['আগে খাতায় বাকি হিসাব মিলাতে রাত হয়ে যেত। এখন বিলের সাথে সাথেই বাকি আপডেট হয়ে যায়।','মুদি দোকান মালিক','ফরিদপুর','c1'],
+ ['স্টক কমলে আগেই বুঝতে পারি, কোন পণ্য বেশি চলছে সেটাও রিপোর্টে পরিষ্কার দেখা যায়।','ফার্মেসি মালিক','ঢাকা','c3'],
+ ['ওয়েবসাইটের অর্ডার আর দোকানের স্টক একসাথে মিলে থাকে, আলাদা হিসাব রাখতে হয় না।','অনলাইন শপ মালিক','চট্টগ্রাম','c5'],
+ ['ক্যাশিয়ার বদল হলেও হিসাব ঠিক থাকে, কার পারমিশন কতটা সেটা আমি ঠিক করে দিই।','সুপার শপ মালিক','খুলনা','c2'],
+ ['দুটি আউটলেটের স্টক এক জায়গা থেকে দেখি, মাল ট্রান্সফারও সহজে হয়ে যায়।','কসমেটিকস শপ মালিক','রাজশাহী','c4'],
+];
+@endphp
+@foreach($quotes as [$q,$who,$where,$cls])
+<article class="card quote"><div class="stars">★★★★★</div><p>“{{ $q }}”</p>
+<div class="q-who"><span class="icon {{ $cls }} q-ava">{{ mb_substr($who,0,1) }}</span>
+<div><b>{{ $who }}</b><small>{{ $where }}</small></div></div></article>
+@endforeach
+</div>
+<div class="car-nav"><button class="car-btn" data-prev aria-label="আগের">‹</button>
+<span class="car-dots"></span><button class="car-btn" data-next aria-label="পরের">›</button></div>
+</div></section>
+
+<section id="clients">
+<div class="sec-head reveal"><span class="eyebrow">সব ধরনের দোকান</span>
+<h2>যে দোকানেই হোক, <span class="hl">ShayanPOS চলবে</span></h2></div>
+<div class="logo-marquee reveal" aria-label="দোকানের ধরন">
+<div class="logo-track">
+@foreach(['মুদি দোকান','ফার্মেসি','সুপার শপ','কসমেটিকস','পোশাকের দোকান','ইলেকট্রনিক্স','বইয়ের দোকান','হার্ডওয়্যার','মোবাইল শপ','বেকারি','জুয়েলারি','অনলাইন শপ'] as $i=>$shop)
+<span class="shop-logo sl{{ $i%6+1 }}"><i>{{ mb_substr($shop,0,1) }}</i>{{ $shop }}</span>
+@endforeach
+@foreach(['মুদি দোকান','ফার্মেসি','সুপার শপ','কসমেটিকস','পোশাকের দোকান','ইলেকট্রনিক্স','বইয়ের দোকান','হার্ডওয়্যার','মোবাইল শপ','বেকারি','জুয়েলারি','অনলাইন শপ'] as $i=>$shop)
+<span class="shop-logo sl{{ $i%6+1 }}"><i>{{ mb_substr($shop,0,1) }}</i>{{ $shop }}</span>
+@endforeach
+</div></div></section>
+
 <section id="faq">
 <div class="sec-head reveal"><span class="eyebrow">জিজ্ঞাসা</span>
 <h2>সাধারণ <span class="hl">প্রশ্নোত্তর</span></h2></div>
@@ -130,9 +168,43 @@ $features=[
 <button class="btn big full">পাঠান</button></form>
 </div></section>
 <script>
+
+document.querySelectorAll('[data-carousel]').forEach(car=>{
+ const track=car.querySelector('.car-track'),cards=[...track.children],dots=car.querySelector('.car-dots');
+ cards.forEach((_,i)=>{const d=document.createElement('button');d.setAttribute('aria-label','স্লাইড '+(i+1));
+   d.onclick=()=>cards[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});dots.appendChild(d);});
+ const step=()=>cards[0].offsetWidth+18;
+ car.querySelector('[data-next]').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
+ car.querySelector('[data-prev]').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
+ const sync=()=>{const i=Math.round(track.scrollLeft/step());
+   [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,cards.length-1)));};
+ track.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});sync();
+ let timer=setInterval(auto,4200);
+ function auto(){if(track.scrollLeft+track.clientWidth>=track.scrollWidth-10)track.scrollTo({left:0,behavior:'smooth'});
+   else track.scrollBy({left:step(),behavior:'smooth'});}
+ ['pointerdown','mouseenter'].forEach(e=>car.addEventListener(e,()=>clearInterval(timer)));
+ car.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(auto,4200);});
+});
 document.querySelectorAll('.toggle').forEach(b=>b.onclick=()=>{
  const m=b.dataset.mode;
- document.querySelectorAll('.toggle').forEach(x=>x.classList.toggle('ghost',x!==b));
+ 
+document.querySelectorAll('[data-carousel]').forEach(car=>{
+ const track=car.querySelector('.car-track'),cards=[...track.children],dots=car.querySelector('.car-dots');
+ cards.forEach((_,i)=>{const d=document.createElement('button');d.setAttribute('aria-label','স্লাইড '+(i+1));
+   d.onclick=()=>cards[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});dots.appendChild(d);});
+ const step=()=>cards[0].offsetWidth+18;
+ car.querySelector('[data-next]').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
+ car.querySelector('[data-prev]').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
+ const sync=()=>{const i=Math.round(track.scrollLeft/step());
+   [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,cards.length-1)));};
+ track.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});sync();
+ let timer=setInterval(auto,4200);
+ function auto(){if(track.scrollLeft+track.clientWidth>=track.scrollWidth-10)track.scrollTo({left:0,behavior:'smooth'});
+   else track.scrollBy({left:step(),behavior:'smooth'});}
+ ['pointerdown','mouseenter'].forEach(e=>car.addEventListener(e,()=>clearInterval(timer)));
+ car.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(auto,4200);});
+});
+document.querySelectorAll('.toggle').forEach(x=>x.classList.toggle('ghost',x!==b));
  document.querySelectorAll('.amount').forEach(a=>a.textContent=a.dataset[m]);
  document.querySelectorAll('.only-lifetime').forEach(e=>e.hidden=m!=='lifetime');
  document.querySelectorAll('.only-monthly').forEach(e=>e.hidden=m!=='monthly');
