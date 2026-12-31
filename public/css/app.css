@@ -238,7 +238,8 @@ section{margin:48px 0}
 .logo-track{display:flex;gap:16px;width:max-content;animation:scroll 30s linear infinite}
 .logo-marquee:hover .logo-track{animation-play-state:paused}
 .shop-logo{display:inline-flex;align-items:center;gap:11px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:11px 24px 11px 12px;font-family:'Baloo Da 2',sans-serif;font-size:19px;font-weight:700;color:var(--forest);box-shadow:0 8px 20px rgba(11,61,46,.08);white-space:nowrap}
-.shop-logo i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
+.shop-logo i{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal}
+.shop-logo i svg{width:22px;height:22px;display:block}
 .sl1 i{background:linear-gradient(135deg,#19b36b,#0e7a4d)}.sl2 i{background:linear-gradient(135deg,#ff9a5c,#f06423)}
 .sl3 i{background:linear-gradient(135deg,#4da3ff,#2563eb)}.sl4 i{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
 .sl5 i{background:linear-gradient(135deg,#f472b6,#db2777)}.sl6 i{background:linear-gradient(135deg,#2dd4bf,#0d9488)}
