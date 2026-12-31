@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-profile1"></head>
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-profile2"></head>
 <body>
 @php
 $user = auth()->user(); $isAdmin = $user->role === 'admin';
@@ -35,7 +35,7 @@ $menu = $isAdmin ? [
 <div class="overlay" id="overlay"></div>
 <aside class="sidebar" id="sidebar">
 <a class="brand" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo"><b>Shayan<span>POS</span></b></a>
-<div class="userbox" title="{{ $user->name }} — {{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}"><div class="avatar" aria-label="User profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span class="avatar-dot"></span></div>
+<div class="userbox" title="{{ $user->name }} — {{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}"><div class="avatar" aria-label="User profile">@if($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}">@else<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>@endif<span class="avatar-dot"></span></div>
 <div class="user-meta"><b>{{ $user->name }}</b><small><span class="dot"></span>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></div></div>
 <p class="nav-label">{{ $isAdmin ? 'ম্যানেজমেন্ট' : 'আমার প্যানেল' }}</p>
 <nav class="snav">
@@ -46,6 +46,18 @@ $menu = $isAdmin ? [
 @endforeach
 </nav>
 <div class="side-foot">
+<div class="profile-menu" id="profileMenu">
+<button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" title="{{ $user->name }}">
+<span class="avatar small">@if($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}">@else<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>@endif<span class="avatar-dot"></span></span>
+<span class="profile-meta"><b>{{ $user->name }}</b><small>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></span>
+<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+</button>
+<div class="profile-drop" id="profileDrop" hidden>
+<a href="{{ $isAdmin ? '/admin/profile' : '/client/profile' }}">👤 আমার প্রোফাইল</a>
+<a href="{{ $isAdmin ? '/admin/profile' : '/client/profile' }}">🖼️ ছবি আপলোড / বদলান</a>
+<a href="{{ $isAdmin ? '/admin/profile#password' : '/client/profile#password' }}">🔐 পাসওয়ার্ড বদলান</a>
+</div>
+</div>
 <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['home'] }}"/></svg><span>ওয়েবসাইট দেখুন</span></a>
 <form method="post" action="/logout">@csrf<button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['logout'] }}"/></svg><span>লগআউট</span></button></form>
 </div>
@@ -70,5 +82,8 @@ toggle.addEventListener('click',()=>{
 document.getElementById('overlay').addEventListener('click',()=>document.body.classList.remove('side-open'));
 document.querySelectorAll('.snav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('side-open')));
 if(localStorage.getItem('sp-side')==='1'&&window.innerWidth>900)document.body.classList.add('collapsed');
+const pBtn=document.getElementById('profileBtn'),pDrop=document.getElementById('profileDrop');
+pBtn.addEventListener('click',e=>{e.stopPropagation();const open=pDrop.hidden;pDrop.hidden=!open;pBtn.setAttribute('aria-expanded',open);document.getElementById('profileMenu').classList.toggle('open',open);});
+document.addEventListener('click',e=>{if(!document.getElementById('profileMenu').contains(e.target)){pDrop.hidden=true;pBtn.setAttribute('aria-expanded','false');document.getElementById('profileMenu').classList.remove('open');}});
 </script>
 </body></html>

@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController};
+use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class,'index'])->name('home');
@@ -27,10 +27,18 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/leads', [AdminController::class,'leads'])->name('leads');
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
     Route::post('/settings', [AdminController::class,'updateSettings'])->name('settings.update');
+    Route::get('/profile', [ProfileController::class,'show'])->name('profile');
+    Route::post('/profile', [ProfileController::class,'update'])->name('profile.update');
+    Route::post('/profile/photo/remove', [ProfileController::class,'removePhoto'])->name('profile.photo.remove');
+    Route::post('/profile/password', [ProfileController::class,'updatePassword'])->middleware('throttle:10,1')->name('profile.password');
 });
 Route::middleware(['auth','role:client'])->prefix('client')->name('client.')->group(function () {
     Route::get('/', [ClientController::class,'dashboard'])->name('dashboard');
     Route::post('/tickets', [ClientController::class,'storeTicket'])->name('tickets.store');
     Route::get('/invoices/{invoice}/pdf', [ClientController::class,'invoicePdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/print', [ClientController::class,'invoicePrint'])->name('invoices.print');
+    Route::get('/profile', [ProfileController::class,'show'])->name('profile');
+    Route::post('/profile', [ProfileController::class,'update'])->name('profile.update');
+    Route::post('/profile/photo/remove', [ProfileController::class,'removePhoto'])->name('profile.photo.remove');
+    Route::post('/profile/password', [ProfileController::class,'updatePassword'])->middleware('throttle:10,1')->name('profile.password');
 });
