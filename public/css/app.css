@@ -191,7 +191,7 @@ text-decoration:none;font-weight:800;box-shadow:0 5px 14px rgba(11,61,46,.07);tr
 /* ---------- footer ---------- */
 footer{margin:20px 4% 26px;background:linear-gradient(150deg,#082e22,#0b3d2e 55%,#0e5c42);color:#d9efe1;
 padding:46px 5% 26px;text-align:left;border-radius:36px;box-shadow:0 22px 48px rgba(11,61,46,.32)}
-.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1.1fr;gap:40px;max-width:1180px;margin:0 auto}
+.foot-grid{display:grid;grid-template-columns:1.45fr .8fr 1.05fr .8fr;gap:36px;max-width:1180px;margin:0 auto}
 .foot-col{min-width:0}
 footer .logo{display:inline-block;margin-bottom:10px}
 .foot-brand p{margin:8px 0;line-height:1.65}

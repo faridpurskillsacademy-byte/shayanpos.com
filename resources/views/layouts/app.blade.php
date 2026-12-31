@@ -41,19 +41,18 @@
 <main>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer><div class="foot-grid">
 <div class="foot-col foot-brand"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
-<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে। অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p>
-<p class="foot-note">নিজের ডোমেইন ও হোস্টিংয়ে ইনস্টল হয় — আপনার দোকানের ডেটা সম্পূর্ণ আপনার কাছেই থাকে।</p></div>
+<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে। অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p></div>
 <div class="foot-col"><h4>দ্রুত লিংক</h4><ul>
 <li><a href="/#features">ফিচার</a></li><li><a href="/#demo">ডেমো</a></li><li><a href="/#pricing">প্রাইসিং</a></li>
-<li><a href="/#faq">জিজ্ঞাসা</a></li><li><a href="/#order">অর্ডার করুন</a></li></ul>
-<h4 class="foot-h2">পলিসি</h4><ul>
-<li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li></ul></div>
+<li><a href="/#faq">জিজ্ঞাসা</a></li><li><a href="/#order">অর্ডার করুন</a></li></ul></div>
 <div class="foot-col"><h4>যোগাযোগ</h4><ul>
 <li><a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a></li>
 <li><a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ কথা বলুন ↗</a></li>
 <li><a href="https://demo.shayanpos.com" target="_blank" rel="noopener">POS ডেমো দেখুন ↗</a></li>
 <li><a href="https://shopdemo.shayanpos.com" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো ↗</a></li></ul>
 <p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট:<br><a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></div>
+<div class="foot-col foot-policy"><h4>পলিসি</h4><ul>
+<li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li></ul></div>
 </div><div class="foot-bottom"><p>© {{ date('Y') }} ShayanPOS. সর্বস্বত্ব সংরক্ষিত।</p>
 <p>দোকানের হিসাব, স্টক আর বিল — সব এক সফটওয়্যারে।</p></div></footer>
 <script>
