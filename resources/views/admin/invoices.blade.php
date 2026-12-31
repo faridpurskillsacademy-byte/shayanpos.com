@@ -1,6 +1,12 @@
 @extends('admin.layout')
-@section('admin')<h1>ইনভয়েস / বিল</h1>
-@if(session('newKey'))<div class="alert">লাইসেন্স কী: <b>{{ session('newKey') }}</b> — এখনই কপি করে ক্লায়েন্টকে দিন, পরে আর দেখা যাবে না।</div>@endif
+@section('admin')<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="margin:0">ইনভয়েস / বিল</h1>
+<button type="button" class="btn" id="toggleInvoiceForm" aria-expanded="false" aria-controls="newInvoiceForm">＋ নতুন বিল যোগ করুন</button>
+</div>
+<p class="report-sub">মোট {{ $invoices->total() }}টি বিল — নতুন বিল বানাতে উপরের বাটনে ক্লিক করুন।</p>
+@if(session('newKey'))<div class="alert">লাইসেন্স কী: <b>{{ session('newKey') }}</b> — ক্লায়েন্টকে দিন। <a href="/admin/licenses">লাইসেন্স পেজ</a> থেকে পরে আবার দেখা ও কপি করা যাবে।</div>@endif
+<section id="newInvoiceForm" hidden>
+<h2>নতুন বিল</h2>
 <p class="report-sub">ক্লায়েন্ট বাছলেই তার প্যাকেজ অনুযায়ী বিল অটো সাজবে। টেমপ্লেট বাটনে এককালীন / মাসিক / বার্ষিক / সাপোর্ট / আউটলেট বিল এক ক্লিকে।</p>
 <form method="post" action="/admin/invoices" class="form">@csrf
   <div class="grid-form" style="display:grid">
@@ -12,6 +18,7 @@
   @include('admin._bill_builder',['initialItems'=>[]])
   <div class="settings-actions"><button class="btn">🧾 বিল তৈরি করুন</button></div>
 </form>
+</section>
 <div class="tablewrap"><table><tr><th>নম্বর</th><th>ক্লায়েন্ট</th><th>শিরোনাম</th><th>মোট</th><th>অগ্রিম প্রদেয়</th><th>পরিশোধিত</th><th>বকেয়া</th><th>স্ট্যাটাস</th><th>শেষ তারিখ</th><th>অ্যাকশন</th></tr>
 @forelse($invoices as $i)@php($paid=$i->payments->where('status','verified')->sum('amount'))
 <tr><td>{{ $i->number }}</td><td>{{ $i->client->shop_name }}</td><td>{{ $i->title }}</td>
@@ -28,4 +35,13 @@
 <label>TrxID<input name="trxid" placeholder="ঐচ্ছিক"></label>
 <button class="btn small">পেমেন্ট সেভ করুন</button></form></details>@endif
 </td></tr>
-@empty<tr><td colspan="10">কোনো ইনভয়েস নেই</td></tr>@endforelse</table></div>{{ $invoices->links() }}@endsection
+@empty<tr><td colspan="10">কোনো ইনভয়েস নেই</td></tr>@endforelse</table></div>{{ $invoices->links() }}
+
+<script>
+(function(){var btn=document.getElementById('toggleInvoiceForm'),box=document.getElementById('newInvoiceForm');
+function setOpen(open){box.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'✕ ফর্ম বন্ধ করুন':'＋ নতুন বিল যোগ করুন';}
+btn.addEventListener('click',function(){var open=box.hidden;setOpen(open);if(open)box.scrollIntoView({behavior:'smooth',block:'start'});});
+@if($errors->any() || request()->query('new'))setOpen(true);@endif
+})();
+</script>
+@endsection
