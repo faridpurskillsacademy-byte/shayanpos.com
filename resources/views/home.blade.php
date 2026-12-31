@@ -90,7 +90,7 @@ $features=[
 <h3>{{ $p['name'] }}</h3><p>{{ $p['tagline'] }}</p>
 <p class="amount" data-lifetime="৳{{ number_format($p['lifetime_price']) }}" data-monthly="৳{{ number_format($p['monthly_price']) }}/মাস">৳{{ number_format($p['lifetime_price']) }}</p>
 <ul><li class="only-lifetime">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০%</li>
-<li class="only-lifetime">১ মাস ফ্রি সাপোর্ট, তারপর ৳{{ number_format($p['support_monthly']) }}/মাস</li>
+<li class="only-lifetime">এক মাস ফ্রি সাপোর্ট, তারপর ৳{{ number_format($p['support_monthly']) }}/মাস</li>
 <li class="only-monthly" hidden>ওয়ান-টাইম সেটআপ ফি ৳{{ number_format($p['setup_fee']) }}</li>
 <li class="only-monthly" hidden>ন্যূনতম ৩ মাস, সম্পূর্ণ অগ্রিম, প্রতি মাসের ৫ তারিখ শেষ তারিখ</li>
 <li class="only-monthly" hidden>বার্ষিক একবারে পেমেন্টে ২ মাস ফ্রি</li>
@@ -174,7 +174,7 @@ $shopTypes=[
 <span class="chosen-label">✓ আপনার বাছাই করা প্যাকেজ</span>
 <div class="chosen-main"><b id="chosenName">ShayanPOS</b><span class="chosen-mode" id="chosenMode">এককালীন</span>
 <strong id="chosenPrice">৳25,000</strong></div>
-<p id="chosenDetail">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · ১ মাস ফ্রি সাপোর্ট</p>
+<p id="chosenDetail">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · এক মাস ফ্রি সাপোর্ট</p>
 </div>
 <label>আপনার নাম *<input name="name" required value="{{ old('name') }}"></label>
 <label>দোকানের নাম<input name="shop_name" value="{{ old('shop_name') }}"></label>
@@ -186,7 +186,8 @@ $shopTypes=[
 <label>পেমেন্ট মডেল *<select name="billing_model" id="billingSelect">
 <option value="lifetime" @selected(old('billing_model')==='lifetime')>এককালীন</option>
 <option value="monthly" @selected(old('billing_model')==='monthly')>মাসিক</option></select></label>
-<label class="full">বার্তা<textarea name="message" rows="3">{{ old('message') }}</textarea></label>
+<label class="full">ঠিকানা<input name="address" value="{{ old('address') }}" placeholder="দোকানের ঠিকানা (এলাকা, জেলা)"></label>
+<label class="full">বার্তা / মেসেজ<textarea name="message" rows="3" placeholder="কিছু জানতে চাইলে লিখুন">{{ old('message') }}</textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off">
 <button class="btn big full">পাঠান</button></form>
 </div></section>
@@ -220,7 +221,7 @@ function showChosen(){
  document.getElementById('chosenPrice').textContent=m==='monthly'?fmt(p.monthly_price)+'/মাস':fmt(p.lifetime_price);
  document.getElementById('chosenDetail').textContent=m==='monthly'
   ? 'ওয়ান-টাইম সেটআপ ফি '+fmt(p.setup_fee)+' · ন্যূনতম ৩ মাস · বার্ষিক পেমেন্টে ২ মাস ফ্রি'
-  : '৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · ১ মাস ফ্রি সাপোর্ট, তারপর '+fmt(p.support_monthly)+'/মাস';
+  : '৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · এক মাস ফ্রি সাপোর্ট, তারপর '+fmt(p.support_monthly)+'/মাস';
  document.querySelectorAll('[data-choose-package]').forEach(a=>
    a.closest('.price').classList.toggle('chosen',a.dataset.choosePackage===productSelect.value));
 }

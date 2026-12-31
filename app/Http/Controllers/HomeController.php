@@ -7,13 +7,16 @@ class HomeController extends Controller {
         $data = $request->validate([
             'name' => 'required|string|max:100', 'shop_name' => 'nullable|string|max:150',
             'phone' => 'required|string|max:20', 'email' => 'nullable|email|max:150',
-            'product' => 'required|in:pos,pos_website', 'billing_model' => 'nullable|in:lifetime,monthly', 'message' => 'nullable|string|max:2000',
+            'product' => 'required|in:pos,pos_website', 'billing_model' => 'nullable|in:lifetime,monthly', 'address' => 'nullable|string|max:500', 'message' => 'nullable|string|max:2000',
             'website' => 'nullable|max:0',
         ]);
         unset($data['website']);
         $data['billing_model'] = $data['billing_model'] ?? 'lifetime';
         if (!\Illuminate\Support\Facades\Schema::hasColumn('leads', 'billing_model')) {
             \Illuminate\Support\Facades\Schema::table('leads', fn ($t) => $t->string('billing_model')->default('lifetime'));
+        }
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('leads', 'address')) {
+            \Illuminate\Support\Facades\Schema::table('leads', fn ($t) => $t->string('address')->nullable());
         }
         Lead::create($data);
         return back()->with('success', 'ধন্যবাদ! আমরা শীঘ্রই যোগাযোগ করব।')->withFragment('order');
