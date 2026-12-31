@@ -231,3 +231,20 @@ body.collapsed .profile-btn{padding:8px 6px}
 .stars span{font-size:22px;line-height:1}
 .star-on{color:#f5a623}.star-off{color:#c9d4c5}
 .stars-form button:hover{transform:scale(1.15)}
+
+/* Ticket detail: summary top, messages left, status right */
+.ticket-summary{margin-bottom:20px}
+.ticket-summary>*{min-width:0;overflow-wrap:anywhere}
+.ticket-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.ticket-main{min-width:0}
+.ticket-main .form{margin-bottom:0}
+.ticket-main .form h2{margin-top:0}
+.ticket-msg{overflow-wrap:anywhere}
+.ticket-side{position:sticky;top:96px;padding:22px}
+.ticket-side h2{margin:0 0 8px;font-size:20px;color:var(--forest)}
+.ticket-side-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.ticket-side-row small{display:block;color:var(--muted);font-weight:700;margin-bottom:4px}
+.ticket-side-row b{color:var(--ink);overflow-wrap:anywhere}
+.ticket-status-form{display:grid;gap:13px;margin-top:18px}
+.ticket-status-form .btn{width:100%}
+@media(max-width:1100px){.ticket-layout{grid-template-columns:minmax(0,1fr)}.ticket-side{position:static}}
