@@ -23,7 +23,7 @@ var D={
 "স্টক কম:":"Low stock:","টি পণ্য":"products","বিল":"Bill","সব মডিউল":"All Modules",
 "বিলিং":"Billing","বারকোড স্ক্যান":"Barcode Scan","স্টক ম্যানেজমেন্ট":"Stock Management","বাকি হিসাব":"Due Accounts",
 "আউটলেট সিস্টেম":"Outlet System","লাভের রিপোর্ট":"Profit Reports","লেবেল প্রিন্ট":"Label Printing","অনলাইন ওয়েবসাইট":"Online Website",
-"মাল্টি-ইউজার":"Multi-User","সব ধরনের দোকান":"Every Type of Shop","যে দোকানেই হোক,":"Whatever your shop,",
+"মাল্টি-ইউজার":"Multi-User","সব ধরনের দোকান":"Every Type of Shop","ShayanPOS চলবে":"ShayanPOS works","যে দোকানেই হোক,":"Whatever your shop,",
 "মুদি দোকান":"Grocery Shop","ফার্মেসি":"Pharmacy","সুপার শপ":"Super Shop","কসমেটিকস":"Cosmetics","পোশাকের দোকান":"Clothing Shop",
 "ইলেকট্রনিক্স":"Electronics","বইয়ের দোকান":"Book Shop","হার্ডওয়্যার":"Hardware","মোবাইল শপ":"Mobile Shop","বেকারি":"Bakery",
 "জুয়েলারি":"Jewellery","অনলাইন শপ":"Online Shop",
