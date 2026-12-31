@@ -260,7 +260,8 @@ section{margin:48px 0}
 .passwrap input{padding-right:52px!important}
 .passwrap .eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--forest2);cursor:pointer;display:grid;place-items:center;transition:.15s}
 .passwrap .eye:hover{background:var(--mint);color:var(--forest)}
-.passwrap .eye svg{width:22px;height:22px}
+.passwrap .eye svg{width:22px;height:22px;display:block}
+.passwrap .eye svg[hidden]{display:none!important}
 .auth-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .auth-card label.check{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer}
 .auth-card label.check input{width:19px;height:19px;accent-color:#0e7a4d}
