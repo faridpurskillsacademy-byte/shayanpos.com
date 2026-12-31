@@ -10,7 +10,7 @@
 <td>{{ $l->created_at->diffForHumans() }}</td>
 <td><div class="actions">
 @if($l->client_id)
-  <a class="btn small" href="/admin/invoices?client_id={{ $l->client_id }}">🧾 বিল বানান</a>
+  <a class="btn small" href="/admin/invoices?client_id={{ $l->client_id }}&new=1">🧾 বিল বানান</a>
 @else
   <a class="btn small" href="/admin/leads/{{ $l->id }}/convert">✅ ক্লায়েন্ট করুন</a>
   <form method="post" action="/admin/leads/{{ $l->id }}/status" class="inline-form">@csrf
