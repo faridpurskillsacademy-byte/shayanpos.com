@@ -1,0 +1,56 @@
+# ShayanPOS — shayanpos.com
+
+Laravel + MySQL. মেইন সাইট: ল্যান্ডিং, ফিচার, ২টি ডেমো লিংক, প্রাইসিং, লিড ফর্ম,
+সুপার অ্যাডমিন (`/admin`), ক্লায়েন্ট প্যানেল (`/client`), ডোমেইন-ভিত্তিক লাইসেন্স API
+(`POST /api/license/verify`)।
+
+প্রোডাক্ট: শুধু POS (এককালীন ৳25,000 / মাসিক ৳2,000) এবং POS + ওয়েবসাইট
+(এককালীন ৳45,000 / মাসিক ৳3,500)। প্রতি ক্লায়েন্টে আলাদা ডোমেইন + হোস্টিংয়ে
+আলাদা ইনস্টল — মাল্টি-টেন্যান্ট নয়।
+
+## Hostinger ইনস্টল (প্রথমবার)
+
+1. hPanel → Databases → MySQL database + user বানাও।
+2. Git auto-deployment দিয়ে এই রিপো `public_html`-এ কানেক্ট করো (branch: `main`)।
+3. `.env.example` কপি করে `.env` বানাও এবং নিজে টাইপ করে বসাও:
+   `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, আর প্রথম অ্যাডমিনের জন্য
+   `ADMIN_EMAIL` + `ADMIN_PASSWORD`। `.env` কখনো Git-এ push করবে না।
+4. hPanel Terminal/SSH-তে একবার চালাও:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+5. Seed হয়ে গেলে `.env` থেকে `ADMIN_PASSWORD` মুছে ফেলো।
+6. `storage/` ও `bootstrap/cache/` ফোল্ডারে write permission দাও (775)।
+7. Cron (প্রতি মিনিট): `php /home/USER/public_html/artisan schedule:run`
+
+এরপর থেকে Git push হলেই Hostinger auto-deploy হবে। নতুন migration থাকলে
+deploy-এর পর `php artisan migrate --force` চালাতে হবে।
+
+## লোকাল ডেভেলপমেন্ট
+
+```bash
+composer install
+cp .env.example .env   # DB_CONNECTION=sqlite করে নিলে MySQL ছাড়াই চলবে
+php artisan key:generate
+php artisan migrate
+php artisan test
+php artisan serve
+```
+
+## লাইসেন্স যাচাই
+
+ক্লায়েন্ট ইনস্টল থেকে:
+
+```http
+POST https://shayanpos.com/api/license/verify
+{"key": "SHP-XXXX-XXXX-XXXX", "domain": "shopname.com", "version": "1.0.0"}
+```
+
+সঠিক ডোমেইনে `valid: true`; অন্য ডোমেইনে 403 `domain_mismatch`।
+মাসিকে মেয়াদ শেষে ৭ দিন গ্রেস, তারপর read-only (ক্লায়েন্ট সিস্টেমে প্রয়োগ হবে)।

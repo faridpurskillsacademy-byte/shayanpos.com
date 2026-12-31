@@ -1,0 +1,5 @@
+# Hostinger: domain root theke Laravel public/ folder-e pathao
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
