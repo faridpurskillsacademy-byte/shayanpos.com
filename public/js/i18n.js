@@ -40,7 +40,7 @@ var D={
 "কেনার আগে নমুনা ডেটা দিয়ে পুরো সিস্টেম ঘুরে দেখুন।":"Explore the full system with sample data before you buy.",
 "অফলাইন দোকানের জন্য। নমুনা ডেটা দিয়ে বিল, স্টক ও রিপোর্ট চালিয়ে দেখুন।":"For offline shops. Try billing, stock and reports with sample data.",
 "অনলাইন দোকানের জন্য। ওয়েবসাইট থেকে অর্ডার, POS-এ স্টক সিঙ্ক।":"For online shops. Orders from the website, stock synced in POS.",
-"ডেমো খুলুন":"Open Demo","ডেমো দেখুন":"View Demo","ওয়েবসাইট ডেমো":"Website Demo",
+"ডেমো খুলুন":"Open Demo","ডেমো দেখুন":"View Demo","ওয়েবসাইট ডেমো":"POS with Website","পস ডেমো":"POS Demo",
 "স্বচ্ছ দাম":"Transparent Pricing","শুধু POS, নাকি POS + ওয়েবসাইট — এককালীন বা মাসিক, যেটা সুবিধা।":"POS only or POS + website — one-time or monthly, whichever suits you.",
 "এককালীন":"One-time","মাসিক":"Monthly","জনপ্রিয়":"Popular","মাসিক থেকে শুরু":"Monthly from",
 "এককালীন কিনুন অথবা মাসিক ভাড়ায় চালান — দুটোতেই সব ফিচার।":"Buy one-time or run it monthly — all features in both.",

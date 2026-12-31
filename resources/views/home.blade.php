@@ -5,8 +5,8 @@
 <span class="eyebrow">বাংলাদেশের দোকানের জন্য POS সফটওয়্যার</span>
 <h1>দোকানের হিসাব, স্টক আর বিল — <span class="hl">সব এক সফটওয়্যারে</span></h1>
 <p class="lead">অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট। নিজের ডোমেইন ও হোস্টিংয়ে ইনস্টল, ডেটা সম্পূর্ণ আপনার কাছে।</p>
-<div class="row"><a class="btn big" href="{{ config('shayanpos.demos.pos') }}" target="_blank" rel="noopener">POS ডেমো দেখুন</a>
-<a class="btn big ghost" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো</a></div>
+<div class="row hero-demos"><a class="btn big" href="{{ config('shayanpos.demos.pos') }}" target="_blank" rel="noopener">পস ডেমো</a>
+<a class="btn big ghost" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">ওয়েবসাইট ডেমো</a></div>
 <div class="ticks"><span>নিজের ডোমেইনে ইনস্টল</span><span>১৪ দিন অফলাইন সুবিধা</span><span>৭ দিনের গ্যারান্টি</span></div>
 <div class="stats">
 <div class="stat"><b><span data-count="2">0</span>টি</b><small>লাইভ ডেমো</small></div>
