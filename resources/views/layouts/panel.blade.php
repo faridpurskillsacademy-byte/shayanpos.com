@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-profile2"></head>
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-profile3"></head>
 <body>
 @php
 $user = auth()->user(); $isAdmin = $user->role === 'admin';
@@ -54,7 +54,6 @@ $menu = $isAdmin ? [
 </button>
 <div class="profile-drop" id="profileDrop" hidden>
 <a href="{{ $isAdmin ? '/admin/profile' : '/client/profile' }}">👤 আমার প্রোফাইল</a>
-<a href="{{ $isAdmin ? '/admin/profile' : '/client/profile' }}">🖼️ ছবি আপলোড / বদলান</a>
 <a href="{{ $isAdmin ? '/admin/profile#password' : '/client/profile#password' }}">🔐 পাসওয়ার্ড বদলান</a>
 </div>
 </div>

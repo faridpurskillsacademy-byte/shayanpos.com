@@ -27,7 +27,6 @@
 @if($user->avatarUrl())<button class="btn ghost" type="submit" form="removePhotoForm">ছবি মুছুন</button>@endif
 </div>
 </form>
-@if($user->avatarUrl())<form id="removePhotoForm" method="post" action="{{ $base }}/profile/photo/remove" onsubmit="return confirm('প্রোফাইল ছবি মুছে ফেলবেন?')">@csrf</form>@endif
 
 <form method="post" action="{{ $base }}/profile/password" class="card profile-card" id="password">@csrf
 <div class="profile-head"><span class="settings-ico track">🔐</span>
@@ -38,6 +37,7 @@
 <div class="profile-actions"><button class="btn" type="submit">পাসওয়ার্ড বদলান</button></div>
 </form>
 </div>
+@if($user->avatarUrl())<form id="removePhotoForm" method="post" action="{{ $base }}/profile/photo/remove" onsubmit="return confirm('প্রোফাইল ছবি মুছে ফেলবেন?')">@csrf</form>@endif
 </section>
 @include('auth._eye-script')
 <script>

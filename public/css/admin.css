@@ -136,7 +136,8 @@ body.collapsed .profile-meta,body.collapsed .profile-btn .chev{display:none}
 body.collapsed .profile-btn{justify-content:center;padding:9px 6px}
 body.collapsed .profile-drop{left:calc(100% + 12px);right:auto;bottom:0;width:230px}
 @media(max-width:900px){body.collapsed .profile-meta{display:grid}body.collapsed .profile-btn .chev{display:block}body.collapsed .profile-btn{justify-content:flex-start}body.collapsed .profile-drop{left:0;right:0;width:auto;bottom:calc(100% + 8px)}}
-.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;max-width:1120px}
+@media(max-width:900px){.profile-grid{grid-template-columns:1fr}}
 .profile-card{display:grid;gap:15px}
 .profile-head{display:flex;gap:16px;align-items:center}
 .profile-head h2{margin:0}.profile-head p{margin:3px 0 0;color:var(--muted);font-weight:600}
@@ -150,3 +151,8 @@ body.collapsed .profile-drop{left:calc(100% + 12px);right:auto;bottom:0;width:23
 .passwrap .eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:11px;background:transparent;color:var(--forest);cursor:pointer;display:grid;place-items:center}
 .passwrap .eye:hover{background:#eef7e8}
 .passwrap .eye svg{width:21px;height:21px;display:block}
+.passwrap .eye svg[hidden]{display:none!important}
+
+/* collapsed: keep bottom profile avatar visible (side-foot span rule hid it) */
+body.collapsed .side-foot span.avatar{display:grid}
+body.collapsed .profile-btn{padding:8px 6px}
