@@ -26,6 +26,19 @@ class InvoicePdf {
         $this->pages[$this->page][] = sprintf('0.85 0.90 0.85 RG 1 w %.1f %.1f m %.1f %.1f l S', $x1, $y, $x2, $y);
     }
     private function money(int $n): string { return 'BDT ' . number_format($n); }
+    /** Draw the embedded logo image (XObject /Im1) at x,y with size w x h. */
+    private function logo(float $x, float $y, float $w, float $h): void {
+        $this->pages[$this->page][] = sprintf('q %.1f 0 0 %.1f %.1f %.1f cm /Im1 Do Q', $w, $h, $x, $y);
+    }
+    /** Logo JPEG bytes + dimensions, or null when the asset is missing. */
+    private function logoImage(): ?array {
+        $path = public_path('images/logo-mark-pdf.jpg');
+        if (!is_file($path)) return null;
+        $size = @getimagesize($path);
+        $bytes = @file_get_contents($path);
+        if (!$size || $bytes === false) return null;
+        return ['w' => $size[0], 'h' => $size[1], 'bytes' => $bytes];
+    }
 
     public function render(Invoice $invoice): string {
         $this->pages = [[]]; $this->page = 0;
@@ -37,12 +50,15 @@ class InvoicePdf {
         $title = $this->esc($invoice->title) ?: 'ShayanPOS Software Invoice';
         $green=[0.04,0.24,0.18]; $lime=[0.72,0.90,0.18]; $white=[1,1,1]; $muted=[0.36,0.45,0.40]; $ink=[0.07,0.14,0.11];
 
-        // Header band
+        // Header band (logo mark left of the wordmark)
+        $logo = $this->logoImage();
         $this->rect(0, 742, 595, 100, $green);
         $this->rect(0, 736, 595, 6, $lime);
-        $this->text(42, 798, 'ShayanPOS', 27, true, $white);
-        $this->text(42, 776, 'Shop billing, stock and accounts - one software', 10.5, false, [0.85,0.96,0.89]);
-        $this->text(42, 758, config('shayanpos.contact_email') . '  |  shayanpos.com', 10.5, false, [0.85,0.96,0.89]);
+        $hx = 42;
+        if ($logo) { $this->logo(42, 764, 56, 56); $hx = 112; }
+        $this->text($hx, 798, 'ShayanPOS', 27, true, $white);
+        $this->text($hx, 776, 'Shop billing, stock and accounts - one software', 10.5, false, [0.85,0.96,0.89]);
+        $this->text($hx, 758, config('shayanpos.contact_email') . '  |  shayanpos.com', 10.5, false, [0.85,0.96,0.89]);
         $this->textRight(553, 798, 'INVOICE', 27, true, $lime);
         $this->textRight(553, 776, $invoice->number, 12, true, $white);
         $this->textRight(553, 758, 'Status: ' . strtoupper($invoice->status), 10.5, false, [0.85,0.96,0.89]);
@@ -125,7 +141,9 @@ class InvoicePdf {
             $this->pages[$this->page] = [];
             $this->rect(0, 792, 595, 50, $green);
             $this->rect(0, 786, 595, 6, $lime);
-            $this->text(42, 808, 'ShayanPOS', 18, true, $white);
+            $hx2 = 42;
+            if ($logo) { $this->logo(42, 797, 40, 40); $hx2 = 92; }
+            $this->text($hx2, 808, 'ShayanPOS', 18, true, $white);
             $this->textRight(553, 808, $invoice->number, 12, true, $lime);
             $py = 740;
         }
@@ -173,9 +191,11 @@ class InvoicePdf {
             $this->textRight(553, 40, 'Page ' . ($pg + 1) . ' of ' . $totalPages, 9.5, false, $muted);
         }
 
-        // Build objects: 1 catalog, 2 pages, then page/content pairs, then 2 fonts
+        // Build objects: 1 catalog, 2 pages, then page/content pairs, then 2 fonts, then logo image
         $font1 = 3 + $totalPages * 2;
         $font2 = $font1 + 1;
+        $imgObj = $font2 + 1;
+        $xobject = $logo ? ' /XObject << /Im1 ' . $imgObj . ' 0 R >>' : '';
         $kids = [];
         for ($i = 0; $i < $totalPages; $i++) $kids[] = (3 + $i * 2) . ' 0 R';
         $objects = [
@@ -184,11 +204,16 @@ class InvoicePdf {
         ];
         foreach ($this->pages as $ops) {
             $stream = implode("\n", $ops);
-            $objects[] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ' . (count($objects) + 2) . ' 0 R /Resources << /Font << /F1 ' . $font1 . ' 0 R /F2 ' . $font2 . ' 0 R >> >> >>';
+            $objects[] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ' . (count($objects) + 2) . ' 0 R /Resources << /Font << /F1 ' . $font1 . ' 0 R /F2 ' . $font2 . ' 0 R >>' . $xobject . ' >> >>';
             $objects[] = '<< /Length ' . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream";
         }
         $objects[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
         $objects[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+        if ($logo) {
+            $objects[] = '<< /Type /XObject /Subtype /Image /Width ' . $logo['w'] . ' /Height ' . $logo['h']
+                . ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($logo['bytes'])
+                . " >>\nstream\n" . $logo['bytes'] . "\nendstream";
+        }
         $pdf = "%PDF-1.4\n"; $offsets = [];
         foreach ($objects as $i => $body) {
             $offsets[] = strlen($pdf);

@@ -8,7 +8,7 @@
 .bar a{background:#fff;color:#0b3d2e;border:2px solid #0b3d2e}
 .sheet{max-width:820px;margin:16px auto 40px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 22px 55px rgba(11,61,46,.16)}
 .head{background:linear-gradient(140deg,#082e22,#0e5c42);color:#fff;padding:34px 42px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:6px solid #b8e62e}
-.logo{font-family:'Baloo Da 2',sans-serif;font-size:34px;font-weight:800}.logo span{color:#b8e62e}
+.logo{font-family:'Baloo Da 2',sans-serif;font-size:34px;font-weight:800;display:flex;align-items:center;gap:12px}.logo span{color:#b8e62e}.logo img{width:52px;height:52px;border-radius:14px}
 .head p{margin:4px 0;color:#d9f5e4}.head .inv{text-align:right}.head .inv b{font-family:'Baloo Da 2',sans-serif;font-size:30px;color:#b8e62e}
 .body{padding:34px 42px}.cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
 .cols small{color:#5d7267;font-weight:800;letter-spacing:.1em}.cols h2{margin:6px 0 4px;font-family:'Baloo Da 2',sans-serif}
@@ -25,7 +25,7 @@ th:last-child,td:last-child{text-align:right}td{padding:15px 16px;border-bottom:
 </style></head><body>
 <div class="bar"><a href="{{ $pdfUrl }}">PDF ডাউনলোড</a><button onclick="window.print()">প্রিন্ট করুন</button></div>
 <div class="sheet">
-<div class="head"><div><div class="logo">Shayan<span>POS</span></div>
+<div class="head"><div><div class="logo"><img src="{{ asset('images/logo-mark.png') }}" alt="ShayanPOS logo">Shayan<span>POS</span></div>
 <p>দোকানের হিসাব, স্টক আর বিল — সব এক সফটওয়্যারে</p><p>{{ config('shayanpos.contact_email') }} · shayanpos.com</p></div>
 <div class="inv"><b>ইনভয়েস</b><p>{{ $invoice->number }}</p><p>স্ট্যাটাস: {{ $invoice->status }}</p></div></div>
 <div class="body">
