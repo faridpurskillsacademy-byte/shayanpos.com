@@ -13,7 +13,9 @@ padding:22px 16px;box-shadow:0 24px 55px rgba(8,46,34,.38);overflow-y:auto;trans
 .brand i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#19b36b,#8fd41a);font-style:normal;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .brand span{color:var(--lime)}
 .userbox{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:13px;margin:18px 0 8px}
-.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--forest);background:linear-gradient(135deg,var(--lime),#7ee2a8)}
+.avatar{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;color:var(--forest);background:linear-gradient(135deg,var(--lime),#7ee2a8);box-shadow:0 0 0 3px rgba(184,230,46,.25)}
+.avatar svg{width:25px;height:25px;display:block}
+.avatar-dot{position:absolute;right:1px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2.5px solid #0b3d2e}
 .userbox b{display:block;line-height:1.3}.userbox small{color:#bfe9d2}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:5px;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
 .nav-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fd8ba;font-weight:800;margin:20px 10px 8px}
@@ -72,9 +74,10 @@ nav[aria-label="Pagination"]{margin-top:16px}
 /* collapsed desktop */
 body.collapsed .sidebar{width:88px;padding:22px 12px}
 body.collapsed .main{margin-left:116px}
-body.collapsed .brand b,body.collapsed .userbox div,body.collapsed .nav-label,body.collapsed .snav a span.lbl,body.collapsed .snav .count,body.collapsed .side-foot span{display:none}
+body.collapsed .brand b,body.collapsed .userbox .user-meta,body.collapsed .nav-label,body.collapsed .snav a span.lbl,body.collapsed .snav .count,body.collapsed .side-foot span{display:none}
 body.collapsed .snav a,body.collapsed .side-foot form button,body.collapsed .side-foot a{justify-content:center}
-body.collapsed .userbox{justify-content:center;padding:10px}
+body.collapsed .userbox{justify-content:center;padding:9px 6px}
+body.collapsed .avatar{width:46px;height:46px;flex-basis:46px}
 @media(max-width:900px){
 .sidebar{transform:translateX(-115%);inset:0 auto 0 0;border-radius:0 28px 28px 0}
 body.side-open .sidebar{transform:none}
@@ -84,7 +87,7 @@ body.side-open .overlay{opacity:1;pointer-events:auto}
 .topbar{top:10px}.topbar .crumb{display:none}
 body.collapsed .main{margin-left:0}
 body.collapsed .sidebar{width:var(--side);padding:22px 16px}
-body.collapsed .brand b,body.collapsed .userbox div,body.collapsed .nav-label,body.collapsed .snav a span.lbl,body.collapsed .snav .count,body.collapsed .side-foot span{display:initial}
+body.collapsed .brand b,body.collapsed .userbox .user-meta,body.collapsed .nav-label,body.collapsed .snav a span.lbl,body.collapsed .snav .count,body.collapsed .side-foot span{display:initial}
 body.collapsed .snav a,body.collapsed .side-foot form button,body.collapsed .side-foot a{justify-content:flex-start}
 }
 

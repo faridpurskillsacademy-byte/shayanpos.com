@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}"></head>
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-profile1"></head>
 <body>
 @php
 $user = auth()->user(); $isAdmin = $user->role === 'admin';
@@ -35,8 +35,8 @@ $menu = $isAdmin ? [
 <div class="overlay" id="overlay"></div>
 <aside class="sidebar" id="sidebar">
 <a class="brand" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo"><b>Shayan<span>POS</span></b></a>
-<div class="userbox"><div class="avatar">{{ mb_substr($user->name,0,1) }}</div>
-<div><b>{{ $user->name }}</b><small><span class="dot"></span>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></div></div>
+<div class="userbox" title="{{ $user->name }} — {{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}"><div class="avatar" aria-label="User profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span class="avatar-dot"></span></div>
+<div class="user-meta"><b>{{ $user->name }}</b><small><span class="dot"></span>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></div></div>
 <p class="nav-label">{{ $isAdmin ? 'ম্যানেজমেন্ট' : 'আমার প্যানেল' }}</p>
 <nav class="snav">
 @foreach($menu as [$url,$label,$icon,$count,$route])
