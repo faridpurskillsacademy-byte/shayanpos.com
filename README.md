@@ -15,19 +15,25 @@ Laravel + MySQL. মেইন সাইট: ল্যান্ডিং, ফি�
 3. `.env.example` কপি করে `.env` বানাও এবং নিজে টাইপ করে বসাও:
    `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, আর প্রথম অ্যাডমিনের জন্য
    `ADMIN_EMAIL` + `ADMIN_PASSWORD`। `.env` কখনো Git-এ push করবে না।
-4. hPanel Terminal/SSH-তে একবার চালাও:
+4. `vendor/` ফোল্ডার রিপোতেই আছে (production, `--no-dev`), তাই সার্ভারে
+   `composer install` চালানো বাধ্যতামূলক নয়। Hostinger-এর PHP-তে
+   `proc_open` বন্ধ থাকায় আগের deploy-এ composer script fail করেছিল —
+   install-time script (`post-autoload-dump` ইত্যাদি) সরিয়ে দেওয়া হয়েছে,
+   যাতে auto-deploy-এর `composer install` ধাপটাও `proc_open` ছাড়াই চলে।
+   চাইলে hPanel → PHP Configuration → `disable_functions` থেকে
+   `proc_open` সরিয়ে দিলেও চলবে, তবে এখন আর দরকার নেই।
+5. hPanel Terminal/SSH-তে একবার চালাও:
 
 ```bash
-composer install --no-dev --optimize-autoloader
 php artisan key:generate
 php artisan migrate --force
 php artisan db:seed --force
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
-5. Seed হয়ে গেলে `.env` থেকে `ADMIN_PASSWORD` মুছে ফেলো।
-6. `storage/` ও `bootstrap/cache/` ফোল্ডারে write permission দাও (775)।
-7. Cron (প্রতি মিনিট): `php /home/USER/public_html/artisan schedule:run`
+6. Seed হয়ে গেলে `.env` থেকে `ADMIN_PASSWORD` মুছে ফেলো।
+7. `storage/` ও `bootstrap/cache/` ফোল্ডারে write permission দাও (775)।
+8. Cron (প্রতি মিনিট): `php /home/USER/public_html/artisan schedule:run`
 
 এরপর থেকে Git push হলেই Hostinger auto-deploy হবে। নতুন migration থাকলে
 deploy-এর পর `php artisan migrate --force` চালাতে হবে।
