@@ -46,7 +46,10 @@
 <td><span class="pill ticket-{{ $t->status }}">{{ \App\Support\Tickets::statusLabel($t->status) }}</span></td>
 <td>{{ $t->replies_count }}</td>
 <td>{{ $t->updated_at?->diffForHumans() }}</td>
-<td><a class="btn small" href="/admin/tickets/{{ $t->id }}">দেখুন / উত্তর</a></td>
+<td><div class="actions"><a class="btn small" href="/admin/tickets/{{ $t->id }}">দেখুন / উত্তর</a>
+<a class="btn small ghost" href="/admin/tickets/{{ $t->id }}/edit">✏️ এডিট</a>
+<form method="post" action="/admin/tickets/{{ $t->id }}/delete" onsubmit="return confirm('#{{ $t->id }} টিকিটটি মুছে ফেলবেন? সব উত্তরও মুছে যাবে।')">@csrf
+<button class="btn small danger">🗑 মুছুন</button></form></div></td>
 </tr>
 @empty<tr><td colspan="8">কোনো টিকিট নেই। ক্লায়েন্ট প্যানেল থেকে টিকিট এলে এখানে দেখা যাবে।</td></tr>@endforelse
 </table></div>

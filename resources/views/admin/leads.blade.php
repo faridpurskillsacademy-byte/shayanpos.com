@@ -20,6 +20,9 @@
       <option value="lost" @selected($l->status==='lost')>বাদ</option>
     </select></form>
 @endif
+  <a class="btn small ghost" href="/admin/leads/{{ $l->id }}/edit">✏️ এডিট</a>
+  <form method="post" action="/admin/leads/{{ $l->id }}/delete" onsubmit="return confirm('{{ $l->name }}-এর লিডটি মুছে ফেলবেন?{{ $l->client_id ? ' ক্লায়েন্ট অ্যাকাউন্ট মুছবে না, শুধু লিডটি যাবে।' : '' }}')">@csrf
+  <button class="btn small danger">🗑 মুছুন</button></form>
   <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D/','',str_starts_with($l->phone,'880') ? $l->phone : '880'.ltrim($l->phone,'0')) }}">WhatsApp</a>
 </div></td></tr>
 @empty<tr><td colspan="10">কোনো লিড নেই</td></tr>@endforelse</table></div>{{ $leads->links() }}@endsection

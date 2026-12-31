@@ -36,6 +36,9 @@
 <td><div class="lic-actions">
 <form method="post" action="/admin/licenses/{{ $l->id }}/regenerate" onsubmit="return confirm('নতুন লাইসেন্স কী তৈরি হবে, পুরোনো কী এখন থেকে আর কাজ করবে না।{{ $l->status === 'revoked' ? ' বাতিল লাইসেন্সটি আবার সক্রিয় হবে।' : '' }} ক্লায়েন্টকে নতুন কী দিতে হবে। নিশ্চিত?')">@csrf
 <button class="btn small ghost">↻ Regenerate</button></form>
+<a class="btn small ghost" href="/admin/licenses/{{ $l->id }}/edit">✏️ এডিট</a>
+<form method="post" action="/admin/licenses/{{ $l->id }}/delete" onsubmit="return confirm('{{ $l->domain }}-এর লাইসেন্সটি পুরোপুরি মুছে ফেলবেন? এই কী দিয়ে সফটওয়্যার আর চলবে না, ফিরিয়ে আনা যাবে না।')">@csrf
+<button class="btn small danger">🗑 মুছুন</button></form>
 @if($l->status !== 'revoked')
 <form method="post" action="/admin/licenses/{{ $l->id }}/revoke" onsubmit="return confirm('এই লাইসেন্স বাতিল (revoke) করলে এই কী দিয়ে সফটওয়্যার আর চলবে না। নিশ্চিত?')">@csrf
 <button class="btn small danger">✕ Revoke</button></form>

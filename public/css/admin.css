@@ -70,7 +70,8 @@ tbody tr:hover{background:#f4fbf0}
 .pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;background:#e2f5e9;color:var(--forest)}
 .pill.unpaid{background:#ffe3d3;color:#9a3d00}.pill.partial{background:#fff0bf;color:#7a5200}.pill.paid{background:#c9f5d8;color:#065f46}
 .alert{background:linear-gradient(120deg,#dff5e4,#c9f5d8);border:1.5px solid #7ee2a8;color:var(--forest);padding:15px 20px;border-radius:18px;margin:0 0 20px;font-weight:700}
-.actions{display:flex;gap:7px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.actions form{margin:0}
+.btn.danger{background:linear-gradient(120deg,#e11d48,#f06423);color:#fff!important;box-shadow:0 9px 20px rgba(225,29,72,.3)}
 nav[aria-label="Pagination"]{margin-top:16px}
 /* collapsed desktop */
 body.collapsed .sidebar{width:88px;padding:22px 12px}

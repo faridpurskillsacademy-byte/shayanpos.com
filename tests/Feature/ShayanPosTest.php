@@ -191,4 +191,66 @@ class ShayanPosTest extends TestCase {
         auth()->logout();
         $this->get('/admin/tickets')->assertRedirect('/login');
     }
+    public function test_admin_edit_delete_all_lists(): void {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = Client::create(['shop_name'=>'Edit Shop','owner_name'=>'Owner','phone'=>'01700000001',
+            'email'=>'edit@example.com','domain'=>'editshop.example','product'=>'pos',
+            'billing_model'=>'lifetime','status'=>'active']);
+        [$license] = License::issue(['client_id'=>$client->id,'domain'=>$client->domain,'product'=>'pos',
+            'type'=>'lifetime','outlet_limit'=>1,'starts_at'=>now()->toDateString()]);
+        $invoice = \App\Support\Billing::createInvoice($client,
+            \App\Support\Billing::defaultItems('pos','lifetime'), ['advance_percent'=>50]);
+        $lead = Lead::create(['name'=>'Lead One','phone'=>'01700000002','product'=>'pos','status'=>'new']);
+        $ticket = SupportTicket::create(['client_id'=>$client->id,'subject'=>'Help','message'=>'Problem','status'=>'open']);
+        // edit pages + buttons on every list
+        foreach (['/admin/clients','/admin/licenses','/admin/invoices','/admin/leads','/admin/tickets'] as $url)
+            $this->actingAs($admin)->get($url)->assertOk()->assertSee('✏️ এডিট')->assertSee('🗑 মুছুন');
+        foreach (["/admin/clients/{$client->id}/edit","/admin/licenses/{$license->id}/edit",
+                  "/admin/invoices/{$invoice->id}/edit","/admin/leads/{$lead->id}/edit",
+                  "/admin/tickets/{$ticket->id}/edit"] as $url)
+            $this->actingAs($admin)->get($url)->assertOk();
+        // updates
+        $this->actingAs($admin)->post("/admin/clients/{$client->id}", [
+            'shop_name'=>'Edited Shop','owner_name'=>'Owner','phone'=>'01700000001','email'=>'edit@example.com',
+            'domain'=>'newshop.example','product'=>'pos','billing_model'=>'lifetime','status'=>'active',
+        ])->assertRedirect('/admin/clients');
+        $this->assertSame('newshop.example', $license->fresh()->domain); // license domain sync
+        $this->actingAs($admin)->post("/admin/licenses/{$license->id}", [
+            'domain'=>'newshop.example','product'=>'pos','type'=>'monthly','outlet_limit'=>3,
+            'status'=>'active','expires_at'=>now()->addMonths(3)->toDateString(),
+        ])->assertRedirect('/admin/licenses');
+        $this->assertSame(3, $license->fresh()->outlet_limit);
+        $this->actingAs($admin)->post("/admin/invoices/{$invoice->id}/payments",
+            ['amount'=>12500,'method'=>'bkash'])->assertRedirect();
+        $payment = $invoice->payments()->first();
+        $this->actingAs($admin)->post("/admin/payments/{$payment->id}",
+            ['amount'=>10000,'method'=>'nagad','trxid'=>'TX1'])->assertRedirect();
+        $this->assertSame('partial', $invoice->fresh()->status);
+        $this->actingAs($admin)->post("/admin/invoices/{$invoice->id}", [
+            'title'=>'Edited bill','items'=>[['code'=>'custom','description'=>'Custom','quantity'=>1,'unit_price'=>20000]],
+            'advance_percent'=>50,'status'=>'unpaid',
+        ])->assertRedirect('/admin/invoices');
+        $this->assertSame(20000, $invoice->fresh()->total);
+        $this->actingAs($admin)->post("/admin/leads/{$lead->id}", [
+            'name'=>'Lead Edited','phone'=>'01700000002','product'=>'pos_website',
+            'billing_model'=>'monthly','status'=>'contacted',
+        ])->assertRedirect('/admin/leads');
+        $this->actingAs($admin)->post("/admin/tickets/{$ticket->id}", [
+            'client_id'=>$client->id,'subject'=>'Help edited','message'=>'Problem',
+            'priority'=>'high','category'=>'technical','status'=>'answered',
+        ])->assertRedirect('/admin/tickets');
+        $this->assertSame('Help edited', $ticket->fresh()->subject);
+        // deletes
+        $this->actingAs($admin)->post("/admin/payments/{$payment->id}/delete")->assertRedirect();
+        $this->assertSame('unpaid', $invoice->fresh()->status);
+        $this->actingAs($admin)->post("/admin/tickets/{$ticket->id}/delete")->assertRedirect('/admin/tickets');
+        $this->actingAs($admin)->post("/admin/leads/{$lead->id}/delete")->assertRedirect('/admin/leads');
+        $this->actingAs($admin)->post("/admin/invoices/{$invoice->id}/delete")->assertRedirect('/admin/invoices');
+        $this->actingAs($admin)->post("/admin/licenses/{$license->id}/delete")->assertRedirect('/admin/licenses');
+        $this->actingAs($admin)->post("/admin/clients/{$client->id}/delete")->assertRedirect('/admin/clients');
+        $this->assertDatabaseMissing('clients', ['id'=>$client->id]);
+        $this->assertDatabaseMissing('support_tickets', ['id'=>$ticket->id]);
+        auth()->logout();
+        $this->post("/admin/clients/{$client->id}/delete")->assertRedirect('/login');
+    }
 }

@@ -13,11 +13,11 @@ class AdminController extends Controller {
             'dueAmount' => Invoice::whereIn('status',['unpaid','partial'])->sum('total'),
             'newLeads' => Lead::where('status','new')->count(),
             'openTickets' => SupportTicket::where('status','open')->count(),
-            'recentClients' => Client::latest()->take(10)->get(),
+            'recentClients' => Client::withCount(['licenses','invoices'])->latest()->take(10)->get(),
             'expiring' => License::whereNotNull('expires_at')->where('expires_at','<=',now()->addDays(14))->orderBy('expires_at')->take(10)->get(),
         ]);
     }
-    public function clients() { return view('admin.clients', ['clients' => Client::latest()->paginate(25)]); }
+    public function clients() { return view('admin.clients', ['clients' => Client::withCount(['licenses','invoices'])->latest()->paginate(25)]); }
     public function storeClient(Request $request) {
         $data = $request->validate([
             'shop_name'=>'required|string|max:150','owner_name'=>'required|string|max:100',
@@ -207,6 +207,152 @@ class AdminController extends Controller {
             $msg .= ' · ইমেইল না থাকায় কোনো মেইল পাঠানো হয়নি।';
         }
         return redirect('/admin/invoices?client_id='.$client->id)->with('success',$msg)->with('newKey',$key);
+    }
+
+    // ---------- Edit / Delete: all lists ----------
+    public function editClient(Client $client) {
+        return view('admin.client-edit', ['client' => $client->loadCount(['licenses','invoices'])]);
+    }
+    public function updateClient(Request $request, Client $client) {
+        $data = $request->validate([
+            'shop_name'=>'required|string|max:150','owner_name'=>'required|string|max:100',
+            'email'=>'nullable|email','phone'=>'required|string|max:20',
+            'domain'=>'required|string|max:150','product'=>'required|in:pos,pos_website',
+            'billing_model'=>'required|in:lifetime,monthly',
+            'status'=>'required|in:active,pending,suspended,cancelled',
+            'hosting_provider'=>'nullable|string|max:100','notes'=>'nullable|string|max:1000',
+            'support_until'=>'nullable|date','domain_renew_at'=>'nullable|date','hosting_renew_at'=>'nullable|date',
+        ]);
+        $data['domain'] = strtolower(preg_replace('#^https?://|/.*$#','',trim($data['domain'])));
+        abort_if(Client::where('domain',$data['domain'])->whereKeyNot($client->id)->exists(), 422, 'এই ডোমেইনে আগেই অন্য ক্লায়েন্ট আছে।');
+        $domainChanged = $data['domain'] !== $client->domain;
+        DB::transaction(function () use ($client, $data, $domainChanged) {
+            $client->update($data);
+            // License domain-bound: domain bodlale license-o sync, nahole software bondho hoye jabe.
+            if ($domainChanged) $client->licenses()->update(['domain' => $data['domain']]);
+        });
+        return redirect('/admin/clients')->with('success','ক্লায়েন্ট আপডেট হয়েছে: '.$client->shop_name.($domainChanged ? ' · লাইসেন্সের ডোমেইনও নতুন ডোমেইনে আপডেট হয়েছে।' : ''));
+    }
+    public function destroyClient(Client $client) {
+        $name = $client->shop_name;
+        DB::transaction(function () use ($client) {
+            Lead::where('client_id',$client->id)->update(['client_id'=>null]);
+            SupportTicket::where('client_id',$client->id)->update(['client_id'=>null]);
+            $client->delete(); // licenses + invoices (+items/payments) FK cascade
+        });
+        return redirect('/admin/clients')->with('success','ক্লায়েন্ট মুছে ফেলা হয়েছে: '.$name.' — তার লাইসেন্স ও বিলও মুছে গেছে।');
+    }
+    public function editLicense(License $license) {
+        License::ensureSchema();
+        return view('admin.license-edit', ['license' => $license->load('client')]);
+    }
+    public function updateLicense(Request $request, License $license) {
+        License::ensureSchema();
+        $data = $request->validate([
+            'domain'=>'required|string|max:150','product'=>'required|in:pos,pos_website',
+            'type'=>'required|in:lifetime,monthly','outlet_limit'=>'required|integer|min:1|max:100',
+            'status'=>'required|in:active,suspended,expired,revoked',
+            'starts_at'=>'nullable|date','expires_at'=>'nullable|date',
+        ]);
+        $data['domain'] = strtolower(preg_replace('#^https?://|/.*$#','',trim($data['domain'])));
+        if ($data['type'] === 'lifetime') $data['expires_at'] = null;
+        $data['revoked_at'] = $data['status'] === 'revoked' ? ($license->revoked_at ?? now()) : null;
+        $license->update($data);
+        return redirect('/admin/licenses')->with('success','লাইসেন্স আপডেট হয়েছে: '.$license->domain);
+    }
+    public function destroyLicense(License $license) {
+        $domain = $license->domain; $license->delete();
+        return redirect('/admin/licenses')->with('success','লাইসেন্স মুছে ফেলা হয়েছে: '.$domain.' — এই কী দিয়ে আর সফটওয়্যার চলবে না।');
+    }
+    public function editInvoice(Invoice $invoice) {
+        Billing::ensureSchema();
+        return view('admin.invoice-edit', ['invoice' => $invoice->load(['client','items','payments']),
+            'presets' => Billing::presets(), 'products' => config('shayanpos.products')]);
+    }
+    public function updateInvoice(Request $request, Invoice $invoice) {
+        Billing::ensureSchema();
+        $data = $request->validate([
+            'title'=>'nullable|string|max:200',
+            'items'=>'required|array|min:1','items.*.code'=>'nullable|string|max:50',
+            'items.*.description'=>'required|string|max:200','items.*.quantity'=>'required|integer|min:1|max:1000',
+            'items.*.unit_price'=>'required|integer|min:0',
+            'discount_type'=>'nullable|in:percent,fixed','discount_value'=>'nullable|integer|min:0',
+            'discount_reason'=>'nullable|string|max:200','advance_percent'=>'nullable|integer|min:0|max:100',
+            'notes'=>'nullable|string|max:500','due_date'=>'nullable|date',
+            'status'=>'nullable|in:unpaid,partial,paid,draft,cancelled',
+        ]);
+        $items = collect($data['items'])->map(fn ($r) => [
+            'code'=>$r['code'] ?? 'custom','description'=>trim($r['description']),
+            'quantity'=>max(1,(int)$r['quantity']),'unit_price'=>max(0,(int)$r['unit_price']),
+            'amount'=>max(1,(int)$r['quantity'])*max(0,(int)$r['unit_price'])])->values();
+        $subtotal = (int) $items->sum('amount');
+        abort_if($subtotal <= 0, 422, 'বিলে অন্তত একটি আইটেম ও পরিমাণ দিন।');
+        $discount = 0;
+        if (!empty($data['discount_type']) && !empty($data['discount_value'])) {
+            abort_if(empty($data['discount_reason']), 422, 'ডিসকাউন্টের কারণ লিখতে হবে।');
+            $discount = $data['discount_type'] === 'percent'
+                ? intdiv($subtotal * min((int)$data['discount_value'],100), 100)
+                : min((int)$data['discount_value'], $subtotal);
+        }
+        $total = $subtotal - $discount;
+        $paid = $invoice->paidAmount();
+        abort_if($total < $paid, 422, 'এই বিলে ইতিমধ্যে ৳'.number_format($paid).' পেমেন্ট হয়েছে — মোট বিল এর কম করা যাবে না। আগে পেমেন্ট ঠিক করুন।');
+        $advance = intdiv($total * max(0,min(100,(int)($data['advance_percent'] ?? 100))), 100);
+        $status = $data['status'] ?? null;
+        if (!in_array($status, ['draft','cancelled'], true))
+            $status = $paid >= $total ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid');
+        DB::transaction(function () use ($invoice,$data,$items,$subtotal,$discount,$total,$advance,$status) {
+            $invoice->update(['title'=>$data['title'] ?: $invoice->title,'subtotal'=>$subtotal,
+                'discount_type'=>$data['discount_type'] ?? null,'discount_value'=>(int)($data['discount_value'] ?? 0),
+                'discount_amount'=>$discount,'discount_reason'=>$data['discount_reason'] ?? null,
+                'total'=>$total,'advance_amount'=>$advance,'notes'=>$data['notes'] ?? null,
+                'due_date'=>$data['due_date'] ?? $invoice->due_date,'status'=>$status]);
+            $invoice->items()->delete();
+            foreach ($items as $i) $invoice->items()->create($i);
+        });
+        return redirect('/admin/invoices')->with('success','বিল আপডেট হয়েছে: '.$invoice->number.' — মোট ৳'.number_format($total));
+    }
+    public function destroyInvoice(Invoice $invoice) {
+        $number = $invoice->number; $invoice->delete(); // items + payments FK cascade
+        return redirect('/admin/invoices')->with('success','বিল মুছে ফেলা হয়েছে: '.$number.' — এর পেমেন্ট রেকর্ডও মুছে গেছে।');
+    }
+    public function updatePayment(Request $request, Payment $payment) {
+        $data = $request->validate([
+            'amount'=>'required|integer|min:1','method'=>'required|in:bkash,rocket,nagad,bank,cash',
+            'trxid'=>'nullable|string|max:60','paid_at'=>'nullable|date',
+        ]);
+        $invoice = $payment->invoice;
+        $others = $invoice->paidAmount() - ($payment->status === 'verified' ? $payment->amount : 0);
+        abort_if($others + $data['amount'] > $invoice->total, 422, 'মোট পেমেন্ট বিলের মোট ৳'.number_format($invoice->total).'-এর বেশি হতে পারবে না।');
+        $payment->update($data + ['paid_at'=>$data['paid_at'] ?? $payment->paid_at]);
+        $paid = $invoice->fresh()->paidAmount();
+        if (!in_array($invoice->status, ['draft','cancelled'], true))
+            $invoice->update(['status'=> $paid >= $invoice->total ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid')]);
+        return back()->with('success','পেমেন্ট আপডেট হয়েছে ৳'.number_format($data['amount']));
+    }
+    public function destroyPayment(Payment $payment) {
+        $invoice = $payment->invoice; $amount = $payment->amount; $payment->delete();
+        $paid = $invoice->fresh()->paidAmount();
+        if (!in_array($invoice->status, ['draft','cancelled'], true))
+            $invoice->update(['status'=> $paid >= $invoice->total ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid')]);
+        return back()->with('success','পেমেন্ট মুছে ফেলা হয়েছে ৳'.number_format($amount).' — বকেয়া ৳'.number_format(max($invoice->total-$paid,0)));
+    }
+    public function editLead(Lead $lead) { return view('admin.lead-edit', ['lead' => $lead]); }
+    public function updateLead(Request $request, Lead $lead) {
+        $data = $request->validate([
+            'name'=>'required|string|max:100','shop_name'=>'nullable|string|max:150',
+            'phone'=>'required|string|max:20','email'=>'nullable|email',
+            'product'=>'required|in:pos,pos_website','billing_model'=>'required|in:lifetime,monthly',
+            'address'=>'nullable|string|max:500','message'=>'nullable|string|max:2000',
+            'status'=>'required|in:new,contacted,converted,lost',
+        ]);
+        if ($lead->client_id) $data['status'] = 'converted';
+        $lead->update($data);
+        return redirect('/admin/leads')->with('success','লিড আপডেট হয়েছে: '.$lead->name);
+    }
+    public function destroyLead(Lead $lead) {
+        $name = $lead->name; $hadClient = (bool) $lead->client_id; $lead->delete();
+        return redirect('/admin/leads')->with('success','লিড মুছে ফেলা হয়েছে: '.$name.($hadClient ? ' — ক্লায়েন্ট অ্যাকাউন্ট আগের মতোই আছে।' : ''));
     }
     public function settings() { return view('admin.settings', ['settings' => SiteSettings::all()]); }
     public function updateSettings(Request $request) {

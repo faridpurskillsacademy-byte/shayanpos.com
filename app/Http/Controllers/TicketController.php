@@ -83,6 +83,29 @@ class TicketController extends Controller {
             + ['closed_at' => $data['status'] === 'closed' ? now() : null]);
         return back()->with('success','টিকিট আপডেট হয়েছে — '.Tickets::statusLabel($ticket->status).'।');
     }
+    public function adminEdit(SupportTicket $ticket) {
+        Tickets::ensureSchema();
+        return view('admin.ticket-edit', ['ticket'=>$ticket->load(['client','user']),
+            'clients'=>Client::orderBy('shop_name')->get()]);
+    }
+    public function adminUpdate(Request $request, SupportTicket $ticket) {
+        Tickets::ensureSchema();
+        $data = $request->validate([
+            'client_id'=>'nullable|exists:clients,id','subject'=>'required|string|max:200',
+            'message'=>'required|string|max:5000',
+            'priority'=>'required|in:low,normal,high,urgent',
+            'category'=>'required|in:general,billing,license,technical,website,training',
+            'status'=>'required|in:open,answered,closed',
+        ]);
+        $data['closed_at'] = $data['status'] === 'closed' ? ($ticket->closed_at ?? now()) : null;
+        $ticket->update($data);
+        return redirect('/admin/tickets')->with('success','টিকিট আপডেট হয়েছে #'.$ticket->id.' — '.$ticket->subject);
+    }
+    public function adminDestroy(SupportTicket $ticket) {
+        Tickets::ensureSchema();
+        $id = $ticket->id; $ticket->delete(); // replies FK cascade
+        return redirect('/admin/tickets')->with('success','টিকিট মুছে ফেলা হয়েছে #'.$id.' — সব উত্তরও মুছে গেছে।');
+    }
     // ---------- Client ----------
     private function client(): ?Client { return Client::where('user_id', auth()->id())->first(); }
     public function clientIndex() {

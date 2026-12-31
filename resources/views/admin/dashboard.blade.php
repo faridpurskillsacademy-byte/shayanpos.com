@@ -6,6 +6,6 @@
 <div class="card kpi-card"><h3>{{ $newLeads }}</h3><p>নতুন লিড</p></div>
 <div class="card kpi-card"><h3>{{ $openTickets }}</h3><p>খোলা সাপোর্ট টিকিট</p></div></div>
 <h2>সাম্প্রতিক ক্লায়েন্ট</h2>@include('admin._clients_table',['clients'=>$recentClients])
-<h2>মেয়াদ শেষের কাছাকাছি লাইসেন্স</h2><div class="tablewrap"><table><tr><th>ডোমেইন</th><th>প্রোডাক্ট</th><th>মেয়াদ শেষ</th></tr>
-@forelse($expiring as $l)<tr><td>{{ $l->domain }}</td><td>{{ $l->product }}</td><td>{{ $l->expires_at?->format('d M Y') }}</td></tr>
-@empty<tr><td colspan="3">নেই</td></tr>@endforelse</table></div>@endsection
+<h2>মেয়াদ শেষের কাছাকাছি লাইসেন্স</h2><div class="tablewrap"><table><tr><th>ডোমেইন</th><th>প্রোডাক্ট</th><th>মেয়াদ শেষ</th><th>অ্যাকশন</th></tr>
+@forelse($expiring as $l)<tr><td>{{ $l->domain }}</td><td>{{ $l->product }}</td><td>{{ $l->expires_at?->format('d M Y') }}</td><td><a class="btn small ghost" href="/admin/licenses/{{ $l->id }}/edit">✏️ এডিট</a></td></tr>
+@empty<tr><td colspan="4">নেই</td></tr>@endforelse</table></div>@endsection

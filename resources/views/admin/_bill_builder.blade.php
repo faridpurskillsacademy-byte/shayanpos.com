@@ -14,13 +14,13 @@
   <button type="button" class="btn small ghost" data-add-row>➕ আইটেম যোগ করুন</button>
   <div class="bill-foot">
     <label>ডিসকাউন্ট ধরন<select name="discount_type" data-discount-type>
-      <option value="">নেই</option><option value="percent">শতাংশ %</option><option value="fixed">নির্দিষ্ট টাকা</option></select></label>
-    <label>ডিসকাউন্ট মান<input type="number" name="discount_value" min="0" value="0" data-discount-value></label>
-    <label>ডিসকাউন্টের কারণ<input name="discount_reason" placeholder="লঞ্চ অফার"></label>
+      <option value="" @selected(empty($discountType))>নেই</option><option value="percent" @selected(($discountType ?? null)==='percent')>শতাংশ %</option><option value="fixed" @selected(($discountType ?? null)==='fixed')>নির্দিষ্ট টাকা</option></select></label>
+    <label>ডিসকাউন্ট মান<input type="number" name="discount_value" min="0" value="{{ $discountValue ?? 0 }}" data-discount-value></label>
+    <label>ডিসকাউন্টের কারণ<input name="discount_reason" placeholder="লঞ্চ অফার" value="{{ $discountReason ?? '' }}"></label>
     <label>অগ্রিম %<input type="number" name="advance_percent" min="0" max="100" value="{{ $advancePercent ?? 50 }}" data-advance-percent>
       <small>এককালীনে ৫০% · মাসিকে ১০০%</small></label>
     <label>পেমেন্টের শেষ তারিখ<input type="date" name="due_date" value="{{ $dueDate ?? now()->addDays(7)->toDateString() }}"></label>
-    <label>নোট<input name="notes" placeholder="ঐচ্ছিক"></label>
+    <label>নোট<input name="notes" placeholder="ঐচ্ছিক" value="{{ $notes ?? '' }}"></label>
   </div>
   <div class="bill-totals">
     <div><span>সাবটোটাল</span><b data-bill-subtotal>৳0</b></div>

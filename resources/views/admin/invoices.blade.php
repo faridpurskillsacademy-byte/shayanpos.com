@@ -27,7 +27,10 @@
 <td><span class="pill {{ $i->status }}">{{ ['unpaid'=>'বকেয়া','partial'=>'আংশিক','paid'=>'পরিশোধিত','draft'=>'খসড়া','cancelled'=>'বাতিল'][$i->status] ?? $i->status }}</span></td>
 <td>{{ $i->due_date?->format('d M Y') ?? '—' }}</td>
 <td><div class="actions"><a class="btn small pdf" href="/admin/invoices/{{ $i->id }}/pdf">PDF</a>
-<a class="btn small ghost" href="/admin/invoices/{{ $i->id }}/print" target="_blank" rel="noopener">প্রিন্ট</a></div>
+<a class="btn small ghost" href="/admin/invoices/{{ $i->id }}/print" target="_blank" rel="noopener">প্রিন্ট</a>
+<a class="btn small ghost" href="/admin/invoices/{{ $i->id }}/edit">✏️ এডিট</a>
+<form method="post" action="/admin/invoices/{{ $i->id }}/delete" onsubmit="return confirm('{{ $i->number }} বিলটি মুছে ফেলবেন? এর সব পেমেন্ট রেকর্ডও মুছে যাবে, ফিরিয়ে আনা যাবে না।')">@csrf
+<button class="btn small danger">🗑 মুছুন</button></form></div>
 @if($i->total-$paid>0)<details class="pay-box"><summary>💰 পেমেন্ট যোগ করুন</summary>
 <form method="post" action="/admin/invoices/{{ $i->id }}/payments" class="pay-form">@csrf
 <label>পরিমাণ (৳)<input type="number" name="amount" min="1" max="{{ $i->total-$paid }}" value="{{ min($i->advance_amount ?: $i->total, $i->total-$paid) }}" required></label>
