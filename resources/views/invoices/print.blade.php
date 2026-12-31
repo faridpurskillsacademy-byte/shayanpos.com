@@ -19,7 +19,7 @@ th:last-child,td:last-child{text-align:right}td{padding:15px 16px;border-bottom:
 .totals .grand{background:#0b3d2e;color:#fff;border-radius:14px;padding:14px 16px;font-weight:800;font-size:18px;margin-top:8px}
 .totals .grand span:last-child{color:#b8e62e}
 .pay{background:#fff8ec;border-top:6px solid #ffb020;border-radius:18px;padding:20px 24px;margin-top:30px}
-.pay b{color:#0b3d2e}.foot{padding:0 42px 32px;color:#5d7267}
+.pay b{color:#0b3d2e}.terms{margin-top:26px;color:#40584b;font-size:14px}.terms b{color:#0b3d2e}.terms ol{margin:8px 0 0;padding-left:20px}.terms li{margin:4px 0}.foot{padding:0 42px 32px;color:#5d7267}
 @media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;border-radius:0}}
 @media(max-width:640px){.head,.body,.foot{padding-left:22px;padding-right:22px}.right{text-align:left}}
 </style></head><body>
@@ -54,6 +54,18 @@ th:last-child,td:last-child{text-align:right}td{padding:15px 16px;border-bottom:
 <p>bKash / Nagad: <b>01306-968286</b> · Rocket: <b>013069682865</b><br>
 BRAC Bank ট্রান্সফারও গ্রহণ করা হয় — অ্যাকাউন্ট তথ্যের জন্য যোগাযোগ করুন।<br>
 পেমেন্টের সময় ইনভয়েস নম্বর <b>{{ $invoice->number }}</b> উল্লেখ করুন।</p></div>
+<div class="terms"><b>শর্তাবলি</b><ol>
+<li>এই লাইসেন্স শুধু <b>{{ $invoice->client->domain }}</b> ডোমেইনের জন্য প্রযোজ্য। একটি লাইসেন্সে একটি ডোমেইন; অন্য ডোমেইনে ব্যবহারে আমাদের লিখিত অনুমতি লাগবে।</li>
+@if($invoice->client->billing_model==='monthly')
+<li>মাসিক প্যাকেজ: ন্যূনতম মেয়াদ ৩ মাস, পুরো টাকা অগ্রিম{{ $invoice->due_date ? ' '.$invoice->due_date->format('d M Y').' তারিখের মধ্যে' : '' }}, এরপর প্রতি মাসের ৫ তারিখের মধ্যে। বছর একবারে পেমেন্টে ২ মাস ফ্রি।</li>
+<li>মেয়াদ শেষে ৭ দিন গ্রেস পিরিয়ড, তারপর সিস্টেম শুধু-পড়া (read-only) মোডে যাবে; ডেটা মুছে ফেলা হবে না। মাসিক প্যাকেজের হোস্টিং Faridpur Web Host থেকে নিতে হবে; ডোমেইন আলাদা এবং আপনার নামেই থাকবে।</li>
+@else
+<li>এককালীন প্যাকেজ: কাজ শুরুর আগে ৫০% অগ্রিম{{ $invoice->due_date ? ' '.$invoice->due_date->format('d M Y').' তারিখের মধ্যে' : '' }}, বাকি ৫০% ইনস্টল শেষ হওয়ার পর।</li>
+<li>ডোমেইন ও হোস্টিংয়ের খরচ আলাদা, উপরে উল্লেখ না থাকলে এই বিলে অন্তর্ভুক্ত নয়। অন্যত্র কেনা হোস্টিংয়ের মানের দায় ShayanPOS-এর নয়।</li>
+@endif
+<li>ইনস্টলেশনের পর এক মাস সাপোর্ট ফ্রি। এরপর সাপোর্ট চালু রাখলে মাসে ৳{{ number_format(config('shayanpos.products.'.$invoice->client->product.'.support_monthly') ?? 2000) }}।</li>
+<li>ইনস্টলেশনের ৭ দিনের মধ্যে সফটওয়্যার কাজ না করলে এবং আমরা সমাধান করতে না পারলে সম্পূর্ণ টাকা ফেরত (ডোমেইন/হোস্টিং খরচ ফেরতযোগ্য নয়)। পূর্ণ শর্ত: <a href="https://shayanpos.com/terms">shayanpos.com/terms</a></li>
+</ol></div>
 </div>
 <div class="foot"><p><b>ShayanPOS বেছে নেওয়ার জন্য ধন্যবাদ।</b><br>
 সাপোর্ট: {{ config('shayanpos.contact_email') }} · WhatsApp: +{{ config('shayanpos.whatsapp') }}</p></div>
