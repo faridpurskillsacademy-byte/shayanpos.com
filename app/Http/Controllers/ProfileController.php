@@ -2,7 +2,6 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -29,14 +28,10 @@ class ProfileController extends Controller
 
         if ($request->hasFile('photo')) {
             \App\Models\User::ensureAvatarColumn();
-            $dir = public_path('uploads/avatars');
-            if (!is_dir($dir)) mkdir($dir, 0755, true);
-            $name = $user->id . '-' . Str::random(16) . '.jpg';
-            $this->saveSquarePhoto($request->file('photo')->getRealPath(), $dir . '/' . $name);
-            if ($user->avatar && file_exists(public_path($user->avatar))) {
-                @unlink(public_path($user->avatar));
-            }
-            $user->avatar = 'uploads/avatars/' . $name;
+            // Store the photo itself in the DB (data URI). Files under
+            // public/uploads are wiped by every git deploy on Hostinger,
+            // which is why the profile picture kept disappearing.
+            $user->avatar = $this->squarePhotoDataUri($request->file('photo')->getRealPath());
         }
         $user->save();
 
@@ -47,7 +42,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         \App\Models\User::ensureAvatarColumn();
-        if ($user->avatar && file_exists(public_path($user->avatar))) {
+        if ($user->avatar && !str_starts_with($user->avatar, 'data:') && file_exists(public_path($user->avatar))) {
             @unlink(public_path($user->avatar));
         }
         $user->avatar = null;
@@ -69,10 +64,13 @@ class ProfileController extends Controller
         return back()->with('success', 'পাসওয়ার্ড বদলে গেছে। পরেরবার নতুন পাসওয়ার্ড দিয়ে লগইন করুন।');
     }
 
-    /** Center-crop to a 400x400 JPEG (GD); fall back to plain copy. */
-    private function saveSquarePhoto(string $src, string $dest): void
+    /** Center-crop to a 400x400 JPEG and return it as a data URI. */
+    private function squarePhotoDataUri(string $src): string
     {
-        if (!extension_loaded('gd')) { copy($src, $dest); return; }
+        $mime = @getimagesize($src)['mime'] ?? 'image/jpeg';
+        if (!extension_loaded('gd')) {
+            return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($src));
+        }
         $info = @getimagesize($src);
         $img = match ($info[2] ?? null) {
             IMAGETYPE_JPEG => @imagecreatefromjpeg($src),
@@ -80,13 +78,18 @@ class ProfileController extends Controller
             IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($src) : false,
             default => false,
         };
-        if (!$img) { copy($src, $dest); return; }
+        if (!$img) {
+            return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($src));
+        }
         $w = imagesx($img); $h = imagesy($img); $side = min($w, $h);
         $out = imagecreatetruecolor(400, 400);
         $white = imagecolorallocate($out, 255, 255, 255);
         imagefill($out, 0, 0, $white);
         imagecopyresampled($out, $img, 0, 0, intdiv($w - $side, 2), intdiv($h - $side, 2), 400, 400, $side, $side);
-        imagejpeg($out, $dest, 88);
+        ob_start();
+        imagejpeg($out, null, 85);
+        $jpeg = ob_get_clean();
         imagedestroy($img); imagedestroy($out);
+        return 'data:image/jpeg;base64,' . base64_encode($jpeg);
     }
 }

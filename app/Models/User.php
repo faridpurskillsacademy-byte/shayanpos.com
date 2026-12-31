@@ -24,15 +24,24 @@ class User extends Authenticatable
      */
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset($this->avatar) : null;
+        if (!$this->avatar) return null;
+        // New uploads are stored as a data URI in the DB so git deploys
+        // (which wipe public/uploads) can never delete the profile photo.
+        if (str_starts_with($this->avatar, 'data:image/')) return $this->avatar;
+        // Legacy file path: only use it while the file still exists.
+        return file_exists(public_path($this->avatar)) ? asset($this->avatar) : null;
     }
 
     /** Live server-e migrate na choleo photo upload jeno kaj kore. */
     public static function ensureAvatarColumn(): void
     {
         try {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'avatar')) {
-                \Illuminate\Support\Facades\Schema::table('users', fn ($t) => $t->string('avatar')->nullable());
+            $schema = \Illuminate\Support\Facades\Schema::class;
+            if (!$schema::hasColumn('users', 'avatar')) {
+                $schema::table('users', fn ($t) => $t->longText('avatar')->nullable());
+            } elseif (!in_array($schema::getColumnType('users', 'avatar'), ['text', 'longtext', 'mediumtext'], true)) {
+                // Widen the old varchar so the data-URI photo fits.
+                $schema::table('users', fn ($t) => $t->longText('avatar')->nullable()->change());
             }
         } catch (\Throwable $e) {
             // migration file-o ache; ekhane fail hole save-e error dekhabe

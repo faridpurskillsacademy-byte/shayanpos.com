@@ -20,7 +20,7 @@
 </div>
 </form>
 
-<div class="grid">
+<div class="grid report-kpis">
 <div class="card kpi-card"><h3>৳{{ number_format($income) }}</h3><p>মোট আয় ({{ $paymentCount }}টি পেমেন্ট)</p></div>
 <div class="card kpi-card"><h3>৳{{ number_format($invoiceTotal) }}</h3><p>ইনভয়েস মোট ({{ $invoiceCount }}টি)</p></div>
 <div class="card kpi-card"><h3>৳{{ number_format($dueAmount) }}</h3><p>বকেয়া ({{ $dueCount }}টি ইনভয়েস)</p></div>

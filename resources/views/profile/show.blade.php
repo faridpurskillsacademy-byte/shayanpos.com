@@ -11,7 +11,7 @@
 <form method="post" action="{{ $base }}/profile" enctype="multipart/form-data" class="card profile-card">@csrf
 <div class="profile-head">
 <div class="profile-photo" id="photoPreview">
-@if($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}">
+@if($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="" onerror="this.remove()">
 @else<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>@endif
 </div>
 <div><h2>{{ $user->name }}</h2><p>{{ $user->email }} · {{ $user->role === 'admin' ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</p></div>
