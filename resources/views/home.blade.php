@@ -171,17 +171,17 @@ $shopTypes=[
 <p>ফর্মটি পূরণ করুন, আমরা কল করে বিস্তারিত জানিয়ে দেব।</p></div>
 @if(session('lead_success'))<div class="alert" role="status" id="leadSuccess" style="text-align:center;font-size:1.08rem;margin:0 0 20px">✅ {{ session('lead_success') }}<br><span style="font-weight:600">জরুরি হলে <a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ মেসেজ করুন</a></span></div>@endif
 @if($errors->any())<div class="alert" role="alert" id="leadError" style="background:linear-gradient(120deg,#ffe3e3,#ffd2d2);border-color:#f2a3a3;color:#8c1d1d;margin:0 0 20px">⚠️ ফর্মটি পাঠানো যায়নি:<ul style="margin:6px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<form method="post" action="/lead" class="form two-col" id="orderForm">@csrf
+<form method="post" action="/lead" class="form two-col" id="orderForm" novalidate>@csrf
 <div class="chosen-package full" id="chosenPackage" aria-live="polite">
 <span class="chosen-label">✓ আপনার বাছাই করা প্যাকেজ</span>
 <div class="chosen-main"><b id="chosenName">ShayanPOS</b><span class="chosen-mode" id="chosenMode">এককালীন</span>
 <strong id="chosenPrice">৳25,000</strong></div>
 <p id="chosenDetail">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · এক মাস ফ্রি সাপোর্ট</p>
 </div>
-<label>আপনার নাম *<input name="name" required value="{{ old('name') }}"></label>
+<label>আপনার নাম *<input name="name" @error('name') style="border-color:#e05252;box-shadow:0 0 0 4px rgba(224,82,82,.18)" data-field-error="1" @enderror required value="{{ old('name') }}"></label>
 <label>দোকানের নাম<input name="shop_name" value="{{ old('shop_name') }}"></label>
-<label>মোবাইল নম্বর *<input name="phone" required value="{{ old('phone') }}"></label>
-<label>ইমেইল<input type="email" name="email" value="{{ old('email') }}"></label>
+<label>মোবাইল নম্বর *<input name="phone" @error('phone') style="border-color:#e05252;box-shadow:0 0 0 4px rgba(224,82,82,.18)" data-field-error="1" @enderror required value="{{ old('phone') }}"></label>
+<label>ইমেইল<input type="email" name="email" @error('email') style="border-color:#e05252;box-shadow:0 0 0 4px rgba(224,82,82,.18)" data-field-error="1" @enderror value="{{ old('email') }}"></label>
 <label>প্যাকেজ বদলাতে চাইলে *<select name="product" id="productSelect">
 @foreach($products as $key=>$p)<option value="{{ $key }}" @selected(old('product')===$key)>{{ $p['name'] }} — {{ $p['tagline'] }}</option>@endforeach
 </select></label>
@@ -192,6 +192,22 @@ $shopTypes=[
 <label class="full">বার্তা / মেসেজ<textarea name="message" rows="3" placeholder="কিছু জানতে চাইলে লিখুন">{{ old('message') }}</textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off">
 <button class="btn big full">পাঠান</button></form>
+<script>
+(function(){var form=document.getElementById('orderForm');if(!form)return;
+function mark(el,bad){el.style.borderColor=bad?'#e05252':'';el.style.boxShadow=bad?'0 0 0 4px rgba(224,82,82,.18)':'';}
+function go(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.focus({preventScroll:true});},450);}
+var firstErr=form.querySelector('[data-field-error]')||document.getElementById('leadError');
+if(firstErr){setTimeout(function(){go(firstErr);},150);}
+form.addEventListener('submit',function(e){
+ var bad=null;
+ form.querySelectorAll('[required]').forEach(function(el){var empty=!el.value.trim();mark(el,empty);if(empty&&!bad)bad=el;});
+ var em=form.querySelector('input[name=email]');
+ if(em&&em.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){mark(em,true);if(!bad)bad=em;}
+ if(bad){e.preventDefault();go(bad);}
+});
+form.addEventListener('input',function(e){if(e.target.value&&e.target.value.trim())mark(e.target,false);});
+})();
+</script>
 </div></section>
 <script>
 

@@ -4,12 +4,19 @@ use App\Models\Lead; use Illuminate\Http\Request; use App\Support\SiteSettings;
 class HomeController extends Controller {
     public function index() { return view('home', ['products' => config('shayanpos.products')]); }
     public function storeLead(Request $request) {
-        $data = $request->validate([
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'name' => 'required|string|max:100', 'shop_name' => 'nullable|string|max:150',
             'phone' => 'required|string|max:20', 'email' => 'nullable|email|max:150',
             'product' => 'required|in:pos,pos_website', 'billing_model' => 'nullable|in:lifetime,monthly', 'address' => 'nullable|string|max:500', 'message' => 'nullable|string|max:2000',
             'website' => 'nullable|max:0',
+        ], [
+            'name.required' => 'আপনার নাম লিখুন।', 'phone.required' => 'মোবাইল নম্বর লিখুন।',
+            'email.email' => 'সঠিক ইমেইল ঠিকানা লিখুন।', 'product.required' => 'প্যাকেজ বাছাই করুন।',
         ]);
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput()->withFragment('order');
+        }
+        $data = $validator->validated();
         unset($data['website']);
         $data['billing_model'] = $data['billing_model'] ?? 'lifetime';
         if (!\Illuminate\Support\Facades\Schema::hasColumn('leads', 'billing_model')) {
