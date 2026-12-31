@@ -5,11 +5,12 @@
 <section>
 <h1>🎫 সাপোর্ট টিকিট</h1>
 <p class="report-sub">সমস্যা লিখে পাঠান — উত্তর এখানেই পাবেন, ইমেইলেও যাবে।</p>
-<form method="post" action="/client/tickets" class="form grid-form">@csrf
+<form method="post" enctype="multipart/form-data" action="/client/tickets" class="form grid-form">@csrf
 <label>বিষয় *<input name="subject" required maxlength="200" placeholder="যেমন: স্টক মিলছে না"></label>
 <label>ধরন<select name="category">@foreach(\App\Support\Tickets::categories() as $v=>$l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
 <label>গুরুত্ব<select name="priority">@foreach(\App\Support\Tickets::priorities() as $v=>$l)<option value="{{ $v }}" @selected($v==='normal')>{{ $l }}</option>@endforeach</select></label>
 <label style="grid-column:1/-1">বার্তা *<textarea name="message" rows="4" required maxlength="5000" placeholder="সমস্যাটা বিস্তারিত লিখুন…"></textarea></label>
+<div style="grid-column:1/-1">@include('tickets._attach-input')</div>
 <button class="btn">টিকিট পাঠান</button>
 </form>
 <h2>আমার টিকিট</h2>

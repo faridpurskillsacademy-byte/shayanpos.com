@@ -1,9 +1,9 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Client, SupportTicket};
+use App\Models\{Client, SupportTicket, SupportTicketAttachment, SupportTicketReply};
 use App\Support\Tickets;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Log, Mail};
+use Illuminate\Support\Facades\{Log, Mail, Storage};
 
 /** Support tickets: admin menu/list/reply/status + client nijer ticket. */
 class TicketController extends Controller {
@@ -44,19 +44,22 @@ class TicketController extends Controller {
             'message'=>'required|string|max:5000',
             'priority'=>'required|in:low,normal,high,urgent',
             'category'=>'required|in:general,billing,license,technical,website,training',
-        ]);
+        ] + Tickets::attachmentRules());
         $client = Client::findOrFail($data['client_id']);
+        unset($data['attachments']);
         $ticket = SupportTicket::create($data + ['user_id'=>$client->user_id,'status'=>'open','last_reply_at'=>now()]);
+        Tickets::storeAttachments($request, $ticket);
         return redirect('/admin/tickets/'.$ticket->id)->with('success','টিকিট তৈরি হয়েছে #'.$ticket->id.' — '.$client->shop_name);
     }
     public function adminShow(SupportTicket $ticket) {
         Tickets::ensureSchema();
-        return view('tickets.show', ['ticket'=>$ticket->load(['client','user','replies.user']), 'isAdmin'=>true]);
+        return view('tickets.show', ['ticket'=>$ticket->load(['client','user','initialAttachments','replies.user','replies.attachments']), 'isAdmin'=>true]);
     }
     public function adminReply(Request $request, SupportTicket $ticket) {
         Tickets::ensureSchema();
-        $data = $request->validate(['message'=>'required|string|max:5000']);
-        $ticket->replies()->create(['user_id'=>auth()->id(),'message'=>$data['message'],'is_admin'=>true]);
+        $data = $request->validate(['message'=>'required|string|max:5000'] + Tickets::attachmentRules());
+        $reply = $ticket->replies()->create(['user_id'=>auth()->id(),'message'=>$data['message'],'is_admin'=>true]);
+        Tickets::storeAttachments($request, $ticket, $reply);
         $ticket->update(['status'=>'answered','last_reply_at'=>now(),'closed_at'=>null]);
         $msg = 'উত্তর পাঠানো হয়েছে। টিকিট এখন “উত্তর দেওয়া হয়েছে”।';
         $email = $ticket->client?->email ?: $ticket->user?->email;
@@ -103,7 +106,7 @@ class TicketController extends Controller {
     }
     public function adminDestroy(SupportTicket $ticket) {
         Tickets::ensureSchema();
-        $id = $ticket->id; $ticket->delete(); // replies FK cascade
+        $id = $ticket->id; Tickets::deleteAttachmentFiles($ticket->load('attachments')); $ticket->delete(); // replies/attachments FK cascade
         return redirect('/admin/tickets')->with('success','টিকিট মুছে ফেলা হয়েছে #'.$id.' — সব উত্তরও মুছে গেছে।');
     }
     // ---------- Client ----------
@@ -122,11 +125,13 @@ class TicketController extends Controller {
             'subject'=>'required|string|max:200','message'=>'required|string|max:5000',
             'priority'=>'nullable|in:low,normal,high,urgent',
             'category'=>'nullable|in:general,billing,license,technical,website,training',
-        ]);
+        ] + Tickets::attachmentRules());
+        unset($data['attachments']);
         $ticket = SupportTicket::create($data + [
             'client_id'=>$this->client()?->id,'user_id'=>auth()->id(),'status'=>'open',
             'priority'=>$data['priority'] ?? 'normal','category'=>$data['category'] ?? 'general',
             'last_reply_at'=>now()]);
+        Tickets::storeAttachments($request, $ticket);
         return redirect('/client/tickets/'.$ticket->id)->with('success','সাপোর্ট টিকিট পাঠানো হয়েছে #'.$ticket->id.'। আমরা উত্তর দিলে এখানেই দেখতে পাবেন।');
     }
     private function ownTicket(SupportTicket $ticket): SupportTicket {
@@ -136,12 +141,13 @@ class TicketController extends Controller {
     }
     public function clientShow(SupportTicket $ticket) {
         Tickets::ensureSchema();
-        return view('tickets.show', ['ticket'=>$this->ownTicket($ticket)->load(['client','user','replies.user']), 'isAdmin'=>false]);
+        return view('tickets.show', ['ticket'=>$this->ownTicket($ticket)->load(['client','user','initialAttachments','replies.user','replies.attachments']), 'isAdmin'=>false]);
     }
     public function clientReply(Request $request, SupportTicket $ticket) {
         Tickets::ensureSchema(); $this->ownTicket($ticket);
-        $data = $request->validate(['message'=>'required|string|max:5000']);
-        $ticket->replies()->create(['user_id'=>auth()->id(),'message'=>$data['message'],'is_admin'=>false]);
+        $data = $request->validate(['message'=>'required|string|max:5000'] + Tickets::attachmentRules());
+        $reply = $ticket->replies()->create(['user_id'=>auth()->id(),'message'=>$data['message'],'is_admin'=>false]);
+        Tickets::storeAttachments($request, $ticket, $reply);
         $ticket->update(['status'=>'open','last_reply_at'=>now(),'closed_at'=>null]);
         return back()->with('success','আপনার উত্তর পাঠানো হয়েছে।');
     }
@@ -150,5 +156,26 @@ class TicketController extends Controller {
         $data = $request->validate(['status'=>'required|in:open,closed']);
         $ticket->update(['status'=>$data['status'],'closed_at'=>$data['status']==='closed' ? now() : null]);
         return back()->with('success', $data['status']==='closed' ? 'টিকিট বন্ধ করা হয়েছে।' : 'টিকিট আবার খোলা হয়েছে।');
+    }
+
+    // ---------- Attachment download + reply rating (WHMCS style) ----------
+    private function download(SupportTicket $ticket, SupportTicketAttachment $attachment) {
+        abort_unless($attachment->support_ticket_id === $ticket->id, 404);
+        abort_unless(Storage::disk('local')->exists($attachment->stored_path), 404);
+        return Storage::disk('local')->download($attachment->stored_path, $attachment->original_name);
+    }
+    public function adminDownload(SupportTicket $ticket, SupportTicketAttachment $attachment) {
+        Tickets::ensureSchema(); return $this->download($ticket, $attachment);
+    }
+    public function clientDownload(SupportTicket $ticket, SupportTicketAttachment $attachment) {
+        Tickets::ensureSchema(); $this->ownTicket($ticket); return $this->download($ticket, $attachment);
+    }
+    /** Client admin-er uttore 1-5 star rating dey (WHMCS-er moto proti operator reply-te). */
+    public function clientRate(Request $request, SupportTicket $ticket, SupportTicketReply $reply) {
+        Tickets::ensureSchema(); $this->ownTicket($ticket);
+        abort_unless($reply->support_ticket_id === $ticket->id && $reply->is_admin, 404);
+        $data = $request->validate(['rating'=>'required|integer|min:1|max:5']);
+        $reply->update(['rating'=>$data['rating'],'rated_at'=>now()]);
+        return back()->with('success','ধন্যবাদ! উত্তরে '.$data['rating'].' স্টার রেটিং দেওয়া হয়েছে।');
     }
 }

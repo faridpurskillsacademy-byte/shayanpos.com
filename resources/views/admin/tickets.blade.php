@@ -24,13 +24,14 @@
 
 <details class="ticket-create">
 <summary>➕ ক্লায়েন্টের হয়ে নতুন টিকিট তৈরি করুন</summary>
-<form method="post" action="/admin/tickets" class="form grid-form">@csrf
+<form method="post" enctype="multipart/form-data" action="/admin/tickets" class="form grid-form">@csrf
 <label>ক্লায়েন্ট *<select name="client_id" required><option value="">— ক্লায়েন্ট বাছুন —</option>
 @foreach($clients as $c)<option value="{{ $c->id }}">{{ $c->shop_name }} ({{ $c->domain }})</option>@endforeach</select></label>
 <label>বিষয় *<input name="subject" required maxlength="200" placeholder="যেমন: প্রিন্টারে বিল আসছে না"></label>
 <label>ধরন<select name="category">@foreach(\App\Support\Tickets::categories() as $v=>$l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
 <label>গুরুত্ব<select name="priority">@foreach(\App\Support\Tickets::priorities() as $v=>$l)<option value="{{ $v }}" @selected($v==='normal')>{{ $l }}</option>@endforeach</select></label>
 <label style="grid-column:1/-1">বার্তা *<textarea name="message" rows="3" required maxlength="5000"></textarea></label>
+<div style="grid-column:1/-1">@include('tickets._attach-input')</div>
 <button class="btn">টিকিট তৈরি করুন</button>
 </form>
 </details>

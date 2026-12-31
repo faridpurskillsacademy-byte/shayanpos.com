@@ -17,11 +17,26 @@
 <div class="ticket-msg client">
 <div class="ticket-msg-head"><b>{{ $ticket->client?->owner_name ?? $ticket->user?->name ?? 'ক্লায়েন্ট' }}</b><small>{{ $ticket->created_at?->diffForHumans() }}</small></div>
 <p>{{ $ticket->message }}</p>
+@include('tickets._attachments',['items'=>$ticket->initialAttachments])
 </div>
 @foreach($ticket->replies as $r)
 <div class="ticket-msg {{ $r->is_admin ? 'admin' : 'client' }}">
 <div class="ticket-msg-head"><b>{{ $r->is_admin ? 'ShayanPOS সাপোর্ট' : ($r->user?->name ?? 'ক্লায়েন্ট') }}</b><small>{{ $r->created_at?->diffForHumans() }}</small></div>
 <p>{{ $r->message }}</p>
+@include('tickets._attachments',['items'=>$r->attachments])
+@if($r->is_admin)
+<div class="reply-rating">
+@if($isAdmin)
+<span class="stars">@for($i=1;$i<=5;$i++)<span class="{{ $r->rating && $i<=$r->rating ? 'star-on' : 'star-off' }}">★</span>@endfor</span>
+<small>{{ $r->rating ? 'ক্লায়েন্টের রেটিং: '.$r->rating.'/৫' : 'ক্লায়েন্ট এখনো রেটিং দেননি' }}</small>
+@else
+<form method="post" action="/client/tickets/{{ $ticket->id }}/replies/{{ $r->id }}/rate" class="stars-form">@csrf
+@for($i=1;$i<=5;$i++)<button name="rating" value="{{ $i }}" title="{{ $i }} স্টার" class="{{ $r->rating && $i<=$r->rating ? 'star-on' : 'star-off' }}">★</button>@endfor
+<small>{{ $r->rating ? 'আপনার রেটিং: '.$r->rating.'/৫ — বদলাতে আবার ক্লিক করুন' : 'এই উত্তরটি কেমন লাগলো? স্টার দিন' }}</small>
+</form>
+@endif
+</div>
+@endif
 </div>
 @endforeach
 </div>
@@ -30,10 +45,17 @@
 <div class="alert">এই টিকিটটি বন্ধ। নতুন করে উত্তর দিলে আবার খুলে যাবে।</div>
 @endif
 
-<form method="post" action="{{ $isAdmin ? '/admin/tickets/'.$ticket->id.'/reply' : '/client/tickets/'.$ticket->id.'/reply' }}" class="form">@csrf
+<form method="post" enctype="multipart/form-data" action="{{ $isAdmin ? '/admin/tickets/'.$ticket->id.'/reply' : '/client/tickets/'.$ticket->id.'/reply' }}" class="form">@csrf
+<h2>উত্তর দিন (Reply)</h2>
+<div class="grid-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+<label>নাম<input value="{{ auth()->user()->name }}" readonly></label>
+<label>ইমেইল<input value="{{ auth()->user()->email }}" readonly></label>
+</div>
 <label>{{ $isAdmin ? 'ক্লায়েন্টকে উত্তর দিন *' : 'আপনার উত্তর *' }}
-<textarea name="message" rows="4" required maxlength="5000" placeholder="{{ $isAdmin ? 'সমাধান বা পরের ধাপ লিখুন…' : 'আরও কিছু জানাতে চাইলে লিখুন…' }}"></textarea></label>
-<button class="btn">{{ $isAdmin ? 'উত্তর পাঠান' : 'উত্তর পাঠান' }}</button>
+<textarea name="message" rows="5" required maxlength="5000" placeholder="{{ $isAdmin ? 'সমাধান বা পরের ধাপ লিখুন…' : 'আরও কিছু জানাতে চাইলে লিখুন…' }}"></textarea></label>
+@include('tickets._attach-input')
+<div class="actions"><button class="btn">উত্তর পাঠান (Submit)</button>
+<a class="btn ghost" href="{{ $isAdmin ? '/admin/tickets' : '/client/tickets' }}">বাতিল (Cancel)</a></div>
 @if($isAdmin)<small>উত্তর দিলে স্ট্যাটাস “উত্তর দেওয়া হয়েছে” হবে এবং ক্লায়েন্টের ইমেইলে উত্তর যাবে (ইমেইল থাকলে)।</small>@endif
 </form>
 

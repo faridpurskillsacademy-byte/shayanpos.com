@@ -213,3 +213,19 @@ body.collapsed .profile-btn{padding:8px 6px}
 .ticket-msg-head b{color:var(--forest)}.ticket-msg-head small{color:var(--muted);font-weight:700}
 .ticket-msg p{margin:0;white-space:pre-wrap;line-height:1.65}
 @media(max-width:640px){.ticket-msg.admin,.ticket-msg.client{margin:0}.ticket-create{padding:6px 16px}}
+.attach-box{border:1px dashed var(--line);border-radius:16px;padding:14px 16px;background:#fbfef9}
+.attach-box>label{font-weight:800;color:var(--forest)}
+.attach-rows{display:grid;gap:10px;margin:8px 0}
+.attach-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.attach-row input[type=file]{flex:1;min-width:220px}
+.attach-box small{color:var(--muted);font-weight:600}
+.ticket-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.attach-chip{display:inline-flex;gap:5px;align-items:center;background:#eef7e9;border:1px solid #cfe8c9;color:var(--forest);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.9em;text-decoration:none;word-break:break-all}
+.attach-chip:hover{background:#e0f2d4}
+.reply-rating{margin-top:12px;padding-top:10px;border-top:1px solid #e3efe0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reply-rating small{color:var(--muted);font-weight:700}
+.stars,.stars-form{display:inline-flex;gap:2px;align-items:center}
+.stars-form button{background:none;border:0;cursor:pointer;font-size:24px;line-height:1;padding:2px}
+.stars span{font-size:22px;line-height:1}
+.star-on{color:#f5a623}.star-off{color:#c9d4c5}
+.stars-form button:hover{transform:scale(1.15)}

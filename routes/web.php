@@ -53,6 +53,7 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/tickets/{ticket}/edit', [TicketController::class,'adminEdit'])->name('tickets.edit');
     Route::post('/tickets/{ticket}', [TicketController::class,'adminUpdate'])->name('tickets.update');
     Route::post('/tickets/{ticket}/delete', [TicketController::class,'adminDestroy'])->name('tickets.destroy');
+    Route::get('/tickets/{ticket}/attachments/{attachment}', [TicketController::class,'adminDownload'])->name('tickets.attachment');
     Route::get('/reports', [AdminController::class,'reports'])->name('reports');
     Route::get('/reports/export', [AdminController::class,'reportsExport'])->name('reports.export');
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
@@ -69,6 +70,8 @@ Route::middleware(['auth','role:client'])->prefix('client')->name('client.')->gr
     Route::get('/tickets/{ticket}', [TicketController::class,'clientShow'])->name('tickets.show');
     Route::post('/tickets/{ticket}/reply', [TicketController::class,'clientReply'])->name('tickets.reply');
     Route::post('/tickets/{ticket}/status', [TicketController::class,'clientStatus'])->name('tickets.status');
+    Route::get('/tickets/{ticket}/attachments/{attachment}', [TicketController::class,'clientDownload'])->name('tickets.attachment');
+    Route::post('/tickets/{ticket}/replies/{reply}/rate', [TicketController::class,'clientRate'])->name('tickets.rate');
     Route::get('/invoices/{invoice}/pdf', [ClientController::class,'invoicePdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/print', [ClientController::class,'invoicePrint'])->name('invoices.print');
     Route::get('/profile', [ProfileController::class,'show'])->name('profile');

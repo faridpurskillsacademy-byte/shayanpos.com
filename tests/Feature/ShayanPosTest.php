@@ -253,4 +253,42 @@ class ShayanPosTest extends TestCase {
         auth()->logout();
         $this->post("/admin/clients/{$client->id}/delete")->assertRedirect('/login');
     }
+
+    public function test_ticket_attachments_and_reply_rating(): void {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Mail::fake();
+        $admin = User::factory()->create(['role'=>'admin']);
+        $clientUser = User::factory()->create(['role'=>'client','email'=>'att@example.com']);
+        $other = User::factory()->create(['role'=>'client']);
+        $client = Client::create(['user_id'=>$clientUser->id,'shop_name'=>'Attach Shop','owner_name'=>'Owner',
+            'email'=>'att@example.com','phone'=>'01700000000','domain'=>'att.example.com',
+            'product'=>'pos','billing_model'=>'lifetime','status'=>'active']);
+        $shot = \Illuminate\Http\UploadedFile::fake()->image('screenshot.jpg', 100, 80);
+        $this->actingAs($clientUser)->post('/client/tickets',
+            ['subject'=>'Error screenshot','message'=>'Dekhun','attachments'=>[$shot]])->assertRedirect();
+        $ticket = SupportTicket::firstOrFail();
+        $att = $ticket->initialAttachments()->firstOrFail();
+        $this->assertSame('screenshot.jpg', $att->original_name);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($att->stored_path);
+        // owner + admin download, other client blocked, bad extension rejected
+        $this->actingAs($clientUser)->get("/client/tickets/{$ticket->id}/attachments/{$att->id}")->assertOk();
+        $this->actingAs($admin)->get("/admin/tickets/{$ticket->id}/attachments/{$att->id}")->assertOk();
+        $this->actingAs($other)->get("/client/tickets/{$ticket->id}/attachments/{$att->id}")->assertForbidden();
+        $bad = \Illuminate\Http\UploadedFile::fake()->create('shell.php', 10, 'application/x-php');
+        $this->actingAs($clientUser)->post('/client/tickets',
+            ['subject'=>'Bad','message'=>'x','attachments'=>[$bad]])->assertSessionHasErrors('attachments.0');
+        // admin reply with pdf attachment, client rates it 5 stars
+        $pdf = \Illuminate\Http\UploadedFile::fake()->create('guide.pdf', 50, 'application/pdf');
+        $this->actingAs($admin)->post('/admin/tickets/'.$ticket->id.'/reply',
+            ['message'=>'Guide dilam','attachments'=>[$pdf]])->assertRedirect();
+        $reply = $ticket->replies()->firstOrFail();
+        $this->assertSame(1, $reply->attachments()->count());
+        $this->actingAs($clientUser)->get('/client/tickets/'.$ticket->id)->assertOk()
+            ->assertSee('screenshot.jpg')->assertSee('guide.pdf')->assertSee('স্টার দিন');
+        $this->actingAs($other)->post("/client/tickets/{$ticket->id}/replies/{$reply->id}/rate", ['rating'=>1])->assertForbidden();
+        $this->actingAs($clientUser)->post("/client/tickets/{$ticket->id}/replies/{$reply->id}/rate", ['rating'=>5])
+            ->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(5, $reply->fresh()->rating);
+        $this->actingAs($admin)->get('/admin/tickets/'.$ticket->id)->assertOk()->assertSee('ক্লায়েন্টের রেটিং: 5/৫');
+    }
 }
