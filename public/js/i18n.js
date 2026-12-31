@@ -292,6 +292,8 @@ var D={
 "এখনো কোনো পেমেন্ট নেই":"No payments yet",
 "কোনো বকেয়া নেই 🎉":"No dues 🎉",
 "মোট টি বিল — নতুন বিল বানাতে উপরের বাটনে ক্লিক করুন।":"bills in total — click the button above to create a new bill.",
+"＋ নতুন ক্লায়েন্ট যোগ করুন":"＋ Add New Client","নতুন ক্লায়েন্ট":"New Client","✕ ফর্ম বন্ধ করুন":"✕ Close Form",
+"মোট টি ক্লায়েন্ট — নতুন ক্লায়েন্ট যোগ করতে উপরের বাটনে ক্লিক করুন।":"clients in total — click the button above to add a new client.",
 "— ক্লায়েন্ট বাছুন —":"— Select a client —",
 "পেমেন্টের সময় ইনভয়েস নম্বর":"Invoice number at payment time",
 "বিল তৈরি হয়েছে:":"Bill created:",
