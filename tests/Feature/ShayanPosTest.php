@@ -71,6 +71,7 @@ class ShayanPosTest extends TestCase {
         $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee('ক্লায়েন্ট করুন');
         $this->actingAs($admin)->get('/admin/leads/'.$lead->id.'/convert')->assertOk()
             ->assertSee('সেটআপ ফি')->assertSee('data-bill-builder', false);
+        \Illuminate\Support\Facades\Mail::fake();
         $this->actingAs($admin)->post('/admin/leads/'.$lead->id.'/convert', [
             'shop_name'=>'Test Shop','owner_name'=>'Owner','phone'=>'01700000000','email'=>'owner@example.com',
             'domain'=>'testshop.example.com','product'=>'pos_website','billing_model'=>'monthly',
@@ -87,6 +88,17 @@ class ShayanPosTest extends TestCase {
         $this->assertSame(3,$invoice->items()->count());
         $this->assertDatabaseHas('licenses',['client_id'=>$lead->client_id,'outlet_limit'=>2]);
         $this->assertDatabaseHas('users',['email'=>'owner@example.com','role'=>'client']);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\InvoiceMail::class,
+            fn ($m) => $m->hasTo('owner@example.com') && $m->invoice->id === $invoice->id);
+        $loginMail = null;
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\ClientLoginMail::class,
+            function ($m) use (&$loginMail) { $loginMail = $m; return $m->hasTo('owner@example.com'); });
+        $this->assertNotEmpty($loginMail->password);
+        $this->assertGreaterThanOrEqual(12, strlen($loginMail->password));
+        auth()->logout();
+        $this->post('/login', ['email'=>'owner@example.com','password'=>$loginMail->password])
+            ->assertRedirect('/client');
+        $this->actingAs($admin);
         // payment add -> partial -> paid
         $this->actingAs($admin)->post('/admin/invoices/'.$invoice->id.'/payments',
             ['amount'=>10000,'method'=>'bkash','trxid'=>'T1'])->assertRedirect();

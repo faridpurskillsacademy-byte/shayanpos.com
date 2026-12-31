@@ -2,7 +2,7 @@
 @section('admin')<h1>লিড থেকে ক্লায়েন্ট করুন</h1>
 <p class="report-sub">{{ $lead->name }} · {{ $lead->phone }} · বাছাই করা প্যাকেজ: <b>{{ config('shayanpos.products.'.$lead->product.'.name') }}</b> ({{ ($lead->billing_model ?? 'lifetime')==='monthly' ? 'মাসিক' : 'এককালীন' }}) — তথ্য অটো বসানো আছে, শুধু ডোমেইন দিন।</p>
 <form method="post" action="/admin/leads/{{ $lead->id }}/convert" class="form">@csrf
-  <div class="grid-form" style="display:grid">
+  <div class="grid-form convert-grid" style="display:grid">
     <label>দোকানের নাম *<input name="shop_name" required value="{{ old('shop_name',$lead->shop_name) }}"></label>
     <label>মালিকের নাম *<input name="owner_name" required value="{{ old('owner_name',$lead->name) }}"></label>
     <label>মোবাইল *<input name="phone" required value="{{ old('phone',$lead->phone) }}"></label>
@@ -21,11 +21,11 @@
   </div>
   <div class="convert-checks">
     <label class="switch-row"><input type="checkbox" name="create_invoice" value="1" checked>
-      <span><b>সাথে বিল (ইনভয়েস) তৈরি করুন</b><small>নিচের বিল আইটেম অনুযায়ী অটো বিল হবে</small></span></label>
+      <span><b>সাথে বিল (ইনভয়েস) তৈরি করুন</b><small>অটো বিল হবে + ক্লায়েন্ট ইমেইলে ইনভয়েস মেইল যাবে (PDF সহ)</small></span></label>
     <label class="switch-row"><input type="checkbox" name="create_license" value="1">
       <span><b>সাথে লাইসেন্স কী তৈরি করুন</b><small>পেমেন্ট নিশ্চিত হলেই চালু করা ভালো; কী একবারই দেখাবে</small></span></label>
     <label class="switch-row"><input type="checkbox" name="create_account" value="1" checked>
-      <span><b>ক্লায়েন্ট লগইন অ্যাকাউন্ট তৈরি করুন</b><small>ইমেইল থাকলে; পাসওয়ার্ড ক্লায়েন্ট “পাসওয়ার্ড ভুলে গেছেন” দিয়ে বসাবে</small></span></label>
+      <span><b>ক্লায়েন্ট লগইন অ্যাকাউন্ট তৈরি করুন</b><small>ক্লায়েন্ট ইমেইলে লগইন মেইল যাবে অটো-জেনারেট পাসওয়ার্ডসহ; পরে প্রোফাইল থেকে বদলে নেবে</small></span></label>
   </div>
   @include('admin._bill_builder',['initialItems'=>$defaultItems,
     'advancePercent'=>($lead->billing_model ?? 'lifetime')==='monthly' ? 100 : 50,

@@ -53,6 +53,7 @@ padding:22px 16px;box-shadow:0 24px 55px rgba(8,46,34,.38);overflow-y:auto;trans
 .kpi-card:nth-child(5n+5){background:linear-gradient(140deg,#f472b6,#db2777)}
 .form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 30px rgba(11,61,46,.07);margin-bottom:22px}
 .grid-form{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end}
+.convert-grid{align-items:start;gap:16px}.convert-grid label{align-content:start}.convert-grid small{color:#5b7266;font-weight:600}
 label{display:grid;gap:6px;font-weight:700;color:var(--forest)}
 input,select,textarea{padding:11px 13px;border:1.5px solid #cfe0cf;border-radius:13px;font:inherit;background:#fffdf7;width:100%}
 input:focus,select:focus,textarea:focus{outline:0;border-color:#8fd41a;box-shadow:0 0 0 4px rgba(143,212,26,.22);background:#fff}

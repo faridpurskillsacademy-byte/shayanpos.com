@@ -2,7 +2,8 @@
 namespace App\Http\Controllers;
 use App\Models\{Client, Invoice, Lead, License, Payment, SupportTicket, User};
 use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf; use App\Support\{Billing, SiteSettings};
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{DB, Log, Mail};
+use App\Mail\{ClientLoginMail, InvoiceMail};
 class AdminController extends Controller {
     public function dashboard() {
         return view('admin.dashboard', [
@@ -134,13 +135,15 @@ class AdminController extends Controller {
         $domain = strtolower(preg_replace('#^https?://|/.*$#','',trim($data['domain'])));
         abort_if(Client::where('domain',$domain)->exists(), 422, 'এই ডোমেইনে আগেই ক্লায়েন্ট আছে।');
         $result = DB::transaction(function () use ($data,$domain,$lead) {
-            $userId = null;
+            $userId = null; $plainPassword = null; $accountCreated = false;
             if (!empty($data['email'])) {
                 $user = User::where('email',$data['email'])->first();
                 if (!$user && !empty($data['create_account'])) {
+                    $plainPassword = Str::password(12, true, true, false);
                     $user = new User(['name'=>$data['owner_name'],'email'=>$data['email'],'phone'=>$data['phone'],
-                        'password'=>Str::random(24)]);
+                        'password'=>$plainPassword]);
                     $user->forceFill(['role'=>'client'])->save();
+                    $accountCreated = true;
                 }
                 $userId = $user?->id;
             }
@@ -170,12 +173,31 @@ class AdminController extends Controller {
                     'status'=>'active','starts_at'=>now()->toDateString(),
                     'expires_at'=>$data['billing_model']==='monthly' ? now()->addMonths((int)($data['months'] ?? 3))->toDateString() : null]);
             }
-            return [$client,$invoice,$key];
+            return [$client,$invoice,$key,$plainPassword,$accountCreated];
         });
-        [$client,$invoice,$key] = $result;
+        [$client,$invoice,$key,$plainPassword,$accountCreated] = $result;
         $msg = 'লিড থেকে ক্লায়েন্ট তৈরি হয়েছে: '.$client->shop_name;
         if ($invoice) $msg .= ' · বিল '.$invoice->number.' মোট ৳'.number_format($invoice->total).', অগ্রিম প্রদেয় ৳'.number_format($invoice->advance_amount);
         if ($key) $msg .= ' · লাইসেন্স কী এখনই কপি করুন, পরে দেখা যাবে না।';
+        // Checkbox select thakle client mail pabe: invoice mail + login mail (auto password).
+        // Mail fail holeo convert atke thakbe na — status flash-e janano hobe.
+        if (!empty($data['email'])) {
+            if ($invoice && !empty($data['create_invoice'])) {
+                try { Mail::to($data['email'])->send(new InvoiceMail($invoice->load(['client','items'])));
+                    $msg .= ' · ইনভয়েস ইমেইল পাঠানো হয়েছে (PDF সহ)।';
+                } catch (\Throwable $e) { Log::error('Invoice mail failed', ['invoice'=>$invoice->number,'error'=>$e->getMessage()]);
+                    $msg .= ' · ⚠️ ইনভয়েস ইমেইল যায়নি — SMTP সেটিং চেক করুন।'; }
+            }
+            if (!empty($data['create_account']) && $client->user_id) {
+                try { Mail::to($data['email'])->send(new ClientLoginMail($client, $accountCreated ? $plainPassword : null));
+                    $msg .= $accountCreated ? ' · লগইন ইমেইল পাঠানো হয়েছে অটো পাসওয়ার্ডসহ।'
+                        : ' · লগইন ইমেইল পাঠানো হয়েছে (আগের পাসওয়ার্ডই চলবে)।';
+                } catch (\Throwable $e) { Log::error('Client login mail failed', ['client'=>$client->id,'error'=>$e->getMessage()]);
+                    $msg .= ' · ⚠️ লগইন ইমেইল যায়নি — SMTP সেটিং চেক করুন।'; }
+            }
+        } elseif (!empty($data['create_invoice']) || !empty($data['create_account'])) {
+            $msg .= ' · ইমেইল না থাকায় কোনো মেইল পাঠানো হয়নি।';
+        }
         return redirect('/admin/invoices?client_id='.$client->id)->with('success',$msg)->with('newKey',$key);
     }
     public function settings() { return view('admin.settings', ['settings' => SiteSettings::all()]); }
