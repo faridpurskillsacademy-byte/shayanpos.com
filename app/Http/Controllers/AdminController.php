@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Client, Invoice, Lead, License, SupportTicket};
+use App\Models\{Client, Invoice, Lead, License, Payment, SupportTicket};
 use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf; use App\Support\SiteSettings;
 class AdminController extends Controller {
     public function dashboard() {
@@ -111,5 +111,73 @@ class AdminController extends Controller {
         $data['robots_index'] = $request->boolean('robots_index') ? '1' : '0';
         SiteSettings::save($data);
         return back()->with('success', 'SEO ও Tracking সেটিংস সেভ হয়েছে। ওয়েবসাইটে সাথে সাথে চালু।');
+    }
+
+    public function reports(Request $request) {
+        [$from, $to] = $this->reportRange($request);
+        $paid = Payment::where('status','verified')->whereBetween('paid_at', [$from, $to]);
+        $invoices = Invoice::whereBetween('created_at', [$from, $to]);
+        $months = collect(range(5,0))->map(function ($i) {
+            $m = now()->subMonths($i);
+            return ['label' => $m->format('M Y'),
+                'amount' => (int) Payment::where('status','verified')
+                    ->whereYear('paid_at',$m->year)->whereMonth('paid_at',$m->month)->sum('amount')];
+        });
+        return view('admin.reports', [
+            'from' => $from->toDateString(), 'to' => $to->toDateString(),
+            'income' => (int) (clone $paid)->sum('amount'),
+            'paymentCount' => (clone $paid)->count(),
+            'invoiceTotal' => (int) (clone $invoices)->sum('total'),
+            'invoiceCount' => (clone $invoices)->count(),
+            'dueAmount' => (int) Invoice::whereIn('status',['unpaid','partial'])->sum('total'),
+            'dueCount' => Invoice::whereIn('status',['unpaid','partial'])->count(),
+            'newClients' => Client::whereBetween('created_at', [$from, $to])->count(),
+            'totalClients' => Client::count(),
+            'activeClients' => Client::where('status','active')->count(),
+            'newLeads' => Lead::whereBetween('created_at', [$from, $to])->count(),
+            'activeLicenses' => License::where('status','active')->count(),
+            'expiringSoon' => License::whereNotNull('expires_at')->whereBetween('expires_at',[now(),now()->addDays(30)])->count(),
+            'openTickets' => SupportTicket::where('status','open')->count(),
+            'months' => $months, 'maxMonth' => max(1, $months->max('amount')),
+            'byProduct' => Client::selectRaw('product, count(*) c')->groupBy('product')->pluck('c','product'),
+            'byModel' => Client::selectRaw('billing_model, count(*) c')->groupBy('billing_model')->pluck('c','billing_model'),
+            'leadStatus' => Lead::selectRaw('status, count(*) c')->groupBy('status')->pluck('c','status'),
+            'invoiceStatus' => Invoice::selectRaw('status, count(*) c, coalesce(sum(total),0) t')->groupBy('status')->get()->keyBy('status'),
+            'recentPayments' => Payment::with('invoice.client')->where('status','verified')->latest('paid_at')->take(10)->get(),
+            'dueInvoices' => Invoice::with('client')->whereIn('status',['unpaid','partial'])->orderBy('due_date')->take(10)->get(),
+            'expiring' => License::with('client')->whereNotNull('expires_at')->where('expires_at','<=',now()->addDays(30))->orderBy('expires_at')->take(10)->get(),
+        ]);
+    }
+    public function reportsExport(Request $request) {
+        [$from, $to] = $this->reportRange($request);
+        $rows = [['Section','Item','Value'],
+            ['Range','From',$from->toDateString()],['Range','To',$to->toDateString()],
+            ['Income','Verified payments (BDT)',(int)Payment::where('status','verified')->whereBetween('paid_at',[$from,$to])->sum('amount')],
+            ['Income','Payment count',Payment::where('status','verified')->whereBetween('paid_at',[$from,$to])->count()],
+            ['Invoice','Invoice total (BDT)',(int)Invoice::whereBetween('created_at',[$from,$to])->sum('total')],
+            ['Invoice','Due amount (BDT)',(int)Invoice::whereIn('status',['unpaid','partial'])->sum('total')],
+            ['Client','New clients',Client::whereBetween('created_at',[$from,$to])->count()],
+            ['Client','Total clients',Client::count()],
+            ['Lead','New leads',Lead::whereBetween('created_at',[$from,$to])->count()],
+            ['License','Active licenses',License::where('status','active')->count()],
+            ['Support','Open tickets',SupportTicket::where('status','open')->count()]];
+        $csv = collect($rows)->map(fn($r)=>collect($r)->map(fn($c)=>'"'.str_replace('"','""',$c).'"')->implode(','))->implode("\n");
+        return response($csv, 200, ['Content-Type'=>'text/csv; charset=UTF-8',
+            'Content-Disposition'=>'attachment; filename="shayanpos-report-'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv"']);
+    }
+    private function reportRange(Request $request): array {
+        $preset = $request->query('preset','month');
+        $to = now()->endOfDay();
+        $from = match($preset) {
+            'today' => now()->startOfDay(),
+            'week' => now()->subDays(6)->startOfDay(),
+            'year' => now()->startOfYear(),
+            'all' => now()->subYears(10)->startOfDay(),
+            'custom' => $request->query('from') ? \Illuminate\Support\Carbon::parse($request->query('from'))->startOfDay() : now()->startOfMonth(),
+            default => now()->startOfMonth(),
+        };
+        if ($preset === 'custom' && $request->query('to')) $to = \Illuminate\Support\Carbon::parse($request->query('to'))->endOfDay();
+        if ($from->gt($to)) [$from,$to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        return [$from, $to];
     }
 }

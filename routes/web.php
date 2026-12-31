@@ -25,6 +25,8 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/invoices/{invoice}/pdf', [AdminController::class,'invoicePdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/print', [AdminController::class,'invoicePrint'])->name('invoices.print');
     Route::get('/leads', [AdminController::class,'leads'])->name('leads');
+    Route::get('/reports', [AdminController::class,'reports'])->name('reports');
+    Route::get('/reports/export', [AdminController::class,'reportsExport'])->name('reports.export');
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
     Route::post('/settings', [AdminController::class,'updateSettings'])->name('settings.update');
     Route::get('/profile', [ProfileController::class,'show'])->name('profile');
