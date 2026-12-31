@@ -39,6 +39,7 @@ box-shadow:0 10px 24px rgba(14,122,77,.35),inset 0 -3px 0 rgba(0,0,0,.16);transi
 .btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(14,122,77,.4),inset 0 -3px 0 rgba(0,0,0,.16)}
 .btn:active{transform:translateY(0)}
 .btn.lime{background:linear-gradient(120deg,var(--lime),#d7f75b);color:var(--forest)!important;box-shadow:0 10px 24px rgba(143,212,26,.45),inset 0 -3px 0 rgba(0,0,0,.14)}
+.btn.lime:hover,.btn.lime:focus-visible,.top nav a.btn.lime:hover,.top nav a.btn.lime:focus-visible{background:linear-gradient(120deg,#d7f75b,var(--lime));color:var(--forest)!important}
 .btn.ghost{background:#fff;color:var(--forest)!important;border:2px solid var(--forest);box-shadow:0 6px 0 rgba(11,61,46,.16)}
 .btn.big{padding:15px 32px;font-size:17px}
 .top .btn{padding:9px 20px}
