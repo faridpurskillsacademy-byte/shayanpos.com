@@ -194,6 +194,8 @@ padding:44px 5% 34px;text-align:center;border-radius:36px;box-shadow:0 22px 48px
 footer .logo{display:inline-block;margin-bottom:8px}
 footer a{color:var(--lime);text-decoration:none;font-weight:700}
 footer a:hover{text-decoration:underline}
+footer .foot-links{margin:10px 0}
+footer .foot-note{color:#a9d8bc;font-size:14px;margin:12px auto 4px;max-width:560px}
 /* ---------- responsive ---------- */
 @media(max-width:960px){
 .hero{grid-template-columns:1fr;gap:38px;padding-top:26px}
