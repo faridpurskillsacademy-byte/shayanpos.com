@@ -40,10 +40,14 @@
 <a class="btn lime" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp</a></nav></header></div>
 <main>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
-<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে।</p>
-<p><a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a> ·
-<a href="/privacy">প্রাইভেসি</a> · <a href="/terms">শর্তাবলি</a> · <a href="/refund">রিফান্ড</a></p>
-<p>© {{ date('Y') }} ShayanPOS.</p>
+<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে।<br>
+অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p>
+<p class="foot-links"><a href="/#features">ফিচার</a> · <a href="/#demo">ডেমো</a> · <a href="/#pricing">প্রাইসিং</a> · <a href="/#faq">জিজ্ঞাসা</a> · <a href="/#order">অর্ডার করুন</a></p>
+<p class="foot-links">যোগাযোগ: <a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a> ·
+<a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ কথা বলুন ↗</a></p>
+<p class="foot-note">নিজের ডোমেইন ও হোস্টিংয়ে ইনস্টল হয় — আপনার দোকানের ডেটা সম্পূর্ণ আপনার কাছেই থাকে।</p>
+<p class="foot-links"><a href="/privacy">প্রাইভেসি পলিসি</a> · <a href="/terms">শর্তাবলি</a> · <a href="/refund">রিফান্ড পলিসি</a></p>
+<p>© {{ date('Y') }} ShayanPOS. সর্বস্বত্ব সংরক্ষিত।</p>
 <p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট: <a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></footer>
 <script>
 const burger=document.getElementById('burger'),nav=document.getElementById('mainnav');
