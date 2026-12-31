@@ -16,7 +16,7 @@ class SiteSettings {
             'canonical_base' => 'https://shayanpos.com',
             'og_title' => 'ShayanPOS — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে',
             'og_description' => 'অফলাইন দোকানের জন্য শুধু POS, অনলাইন দোকানের জন্য POS + ওয়েবসাইট।',
-            'og_image' => 'https://shayanpos.com/images/logo.png',
+            'og_image' => 'https://shayanpos.com/images/og-image.jpg',
             'robots_index' => '1',
             'google_verification' => '',
             'bing_verification' => '',
@@ -41,6 +41,10 @@ class SiteSettings {
             }
         } catch (\Throwable $e) {
             // Public site must never break because of settings storage.
+        }
+        // Old default was the wide logo strip; social previews need the 1200x630 OG image.
+        if (str_ends_with($values['og_image'] ?? '', '/images/logo.png')) {
+            $values['og_image'] = 'https://shayanpos.com/images/og-image.jpg';
         }
         return self::$cache = $values;
     }

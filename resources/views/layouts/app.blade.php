@@ -10,14 +10,14 @@
 <meta property="og:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
 <meta property="og:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
 <meta property="og:url" content="{{ $canonical }}">
-@if($seo['og_image'])<meta property="og:image" content="{{ $seo['og_image'] }}">@endif
+@if($seo['og_image'])<meta property="og:image" content="{{ $seo['og_image'] }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="ShayanPOS — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে">@endif
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
 <meta name="twitter:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
 @if($seo['og_image'])<meta name="twitter:image" content="{{ $seo['og_image'] }}">@endif
 @if($seo['google_verification'])<meta name="google-site-verification" content="{{ $seo['google_verification'] }}">@endif
 @if($seo['bing_verification'])<meta name="msvalidate.01" content="{{ $seo['bing_verification'] }}">@endif
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>'ShayanPOS','url'=>rtrim($seo['canonical_base'],'/'),'logo'=>$seo['og_image'],'email'=>config('shayanpos.contact_email'),'description'=>$seo['seo_description']], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>'ShayanPOS','url'=>rtrim($seo['canonical_base'],'/'),'logo'=>rtrim($seo['canonical_base'],'/').'/images/logo.png','email'=>config('shayanpos.contact_email'),'description'=>$seo['seo_description']], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>
 @if($seo['gtm_id'])<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $seo['gtm_id'] }}');</script>@endif
 @if($seo['ga4_id'])<script async src="https://www.googletagmanager.com/gtag/js?id={{ $seo['ga4_id'] }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $seo['ga4_id'] }}');</script>@endif
 @if($seo['meta_pixel_id'])<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ $seo['meta_pixel_id'] }}');fbq('track','PageView');</script>@endif
