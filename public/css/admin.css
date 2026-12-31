@@ -86,7 +86,9 @@ body.side-open .sidebar{transform:none}
 .overlay{display:block;position:fixed;inset:0;background:rgba(8,46,34,.5);z-index:70;opacity:0;pointer-events:none;transition:.25s}
 body.side-open .overlay{opacity:1;pointer-events:auto}
 .main{margin-left:0;padding:14px 14px 44px}
-.topbar{top:10px}.topbar .crumb{display:none}
+.topbar{top:10px;flex-wrap:nowrap;gap:10px;padding:10px 12px}.topbar .crumb{display:none}
+.topbar>div{min-width:0;flex:1 1 auto}.topbar h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{flex:0 0 auto}.top-actions .btn{white-space:nowrap;padding:9px 14px;font-size:14px}
 body.collapsed .main{margin-left:0}
 body.collapsed .sidebar{width:var(--side);padding:22px 16px}
 body.collapsed .brand b,body.collapsed .userbox .user-meta,body.collapsed .nav-label,body.collapsed .snav a span.lbl,body.collapsed .snav .count,body.collapsed .side-foot span{display:initial}
