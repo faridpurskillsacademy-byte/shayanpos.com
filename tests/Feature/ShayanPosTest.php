@@ -63,6 +63,39 @@ class ShayanPosTest extends TestCase {
         $this->postJson('/api/license/verify', ['key'=>$key,'domain'=>'other.example.com'])
             ->assertStatus(403)->assertJson(['valid'=>false,'result'=>'domain_mismatch']);
     }
+    public function test_license_view_regenerate_and_revoke(): void {
+        $admin = User::factory()->create(['role'=>'admin']);
+        $client = Client::create(['shop_name'=>'Demo Shop','owner_name'=>'Owner','phone'=>'01700000000',
+            'domain'=>'demo.example.com','product'=>'pos','billing_model'=>'lifetime','status'=>'active']);
+        [$license, $key] = License::issue(['client_id'=>$client->id,'domain'=>'demo.example.com',
+            'product'=>'pos','type'=>'lifetime','outlet_limit'=>1]);
+        // view: plain key poreo dekha jay (encrypted store)
+        $this->assertSame($key, $license->fresh()->plainKey());
+        $this->actingAs($admin)->get('/admin/licenses')->assertOk()
+            ->assertSee($key)->assertSee('Regenerate')->assertSee('Revoke');
+        // regenerate: purono key invalid, notun key valid + viewable
+        $this->actingAs($admin)->post('/admin/licenses/'.$license->id.'/regenerate')
+            ->assertRedirect()->assertSessionHas('newKey');
+        $newKey = session('newKey');
+        $this->assertNotSame($key, $newKey);
+        $this->assertSame($newKey, $license->fresh()->plainKey());
+        $this->postJson('/api/license/verify', ['key'=>$key,'domain'=>'demo.example.com'])
+            ->assertStatus(403)->assertJson(['valid'=>false]);
+        $this->postJson('/api/license/verify', ['key'=>$newKey,'domain'=>'demo.example.com'])
+            ->assertOk()->assertJson(['valid'=>true,'result'=>'valid']);
+        // revoke: verify fail; regenerate korle abar active
+        $this->actingAs($admin)->post('/admin/licenses/'.$license->id.'/revoke')->assertRedirect();
+        $this->assertSame('revoked', $license->fresh()->status);
+        $this->postJson('/api/license/verify', ['key'=>$newKey,'domain'=>'demo.example.com'])
+            ->assertStatus(403)->assertJson(['valid'=>false,'result'=>'revoked']);
+        $this->actingAs($admin)->post('/admin/licenses/'.$license->id.'/regenerate')->assertRedirect();
+        $this->assertSame('active', $license->fresh()->status);
+        $this->postJson('/api/license/verify', ['key'=>session('newKey'),'domain'=>'demo.example.com'])
+            ->assertOk()->assertJson(['valid'=>true]);
+        // guest admin license page dekhte parbe na
+        auth()->logout();
+        $this->get('/admin/licenses')->assertRedirect('/login');
+    }
 
     public function test_lead_convert_creates_client_and_dynamic_bill(): void {
         $admin = User::factory()->create(['role'=>'admin']);

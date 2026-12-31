@@ -5,9 +5,24 @@
 @else<div class="card"><h3>{{ $client->shop_name }}</h3>
 <p>ডোমেইন: {{ $client->domain }} · প্রোডাক্ট: {{ $client->product==='pos'?'POS':'POS+ওয়েবসাইট' }} ·
 মডেল: {{ $client->billing_model==='lifetime'?'এককালীন':'মাসিক' }} · স্ট্যাটাস: {{ $client->status }}</p></div>
-<h2>লাইসেন্স</h2><div class="tablewrap"><table><tr><th>ডোমেইন</th><th>আউটলেট</th><th>স্ট্যাটাস</th><th>মেয়াদ</th></tr>
-@forelse($licenses as $l)<tr><td>{{ $l->domain }}</td><td>{{ $l->outlet_limit }}</td><td>{{ $l->status }}</td>
-<td>{{ $l->expires_at?->format('d M Y') ?? 'আজীবন' }}</td></tr>@empty<tr><td colspan="4">নেই</td></tr>@endforelse</table></div>
+<h2>লাইসেন্স</h2><div class="tablewrap"><table><tr><th>লাইসেন্স কী</th><th>ডোমেইন</th><th>আউটলেট</th><th>স্ট্যাটাস</th><th>মেয়াদ</th></tr>
+@forelse($licenses as $l)@php $plain = $l->plainKey(); @endphp<tr>
+<td>@if($plain)<code data-key="{{ $plain }}" style="font-weight:800">SHP-••••-••••-••••</code>
+<button type="button" class="btn small ghost" data-eye>👁 দেখুন</button>
+<button type="button" class="btn small" data-copy="{{ $plain }}">কপি</button>
+@else<code>{{ $l->key_prefix }}…</code> <small>কীটি সাপোর্ট থেকে জেনে নিন</small>@endif</td>
+<td>{{ $l->domain }}</td><td>{{ $l->outlet_limit }}</td>
+<td>{{ ['active'=>'সক্রিয়','revoked'=>'বাতিল','suspended'=>'স্থগিত','expired'=>'মেয়াদ শেষ'][$l->status] ?? $l->status }}</td>
+<td>{{ $l->expires_at?->format('d M Y') ?? 'আজীবন' }}</td></tr>@empty<tr><td colspan="5">নেই</td></tr>@endforelse</table></div>
+<script>
+document.querySelectorAll('[data-eye]').forEach(function(b){b.addEventListener('click',function(){
+  var s=b.closest('td').querySelector('[data-key]'),show=s.textContent.indexOf('•')>-1;
+  s.textContent=show?s.dataset.key:'SHP-••••-••••-••••';b.textContent=show?'🙈 লুকান':'👁 দেখুন';});});
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var old=b.textContent;function done(){b.textContent='✓ কপি হয়েছে';setTimeout(function(){b.textContent=old;},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.dataset.copy).then(done).catch(function(){prompt('কীটি কপি করুন:',b.dataset.copy);});
+  else prompt('কীটি কপি করুন:',b.dataset.copy);});});
+</script>
 <h2 id="invoices">ইনভয়েস</h2><div class="tablewrap"><table><tr><th>নম্বর</th><th>শিরোনাম</th><th>মোট</th><th>স্ট্যাটাস</th><th>শেষ তারিখ</th><th>অ্যাকশন</th></tr>
 @forelse($invoices as $i)<tr><td>{{ $i->number }}</td><td>{{ $i->title }}</td><td>৳{{ number_format($i->total) }}</td>
 <td><span class="pill {{ $i->status }}">{{ $i->status }}</span></td><td>{{ $i->due_date?->format('d M Y') ?? '—' }}</td>

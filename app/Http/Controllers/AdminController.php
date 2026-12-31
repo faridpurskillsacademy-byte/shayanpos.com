@@ -31,6 +31,7 @@ class AdminController extends Controller {
         return back()->with('success','ক্লায়েন্ট যোগ হয়েছে।');
     }
     public function licenses() {
+        License::ensureSchema();
         return view('admin.licenses', ['licenses' => License::with('client')->latest()->paginate(25),
             'clients' => Client::orderBy('shop_name')->get(), 'newKey' => session('newKey')]);
     }
@@ -40,14 +41,22 @@ class AdminController extends Controller {
             'expires_at'=>'nullable|date',
         ]);
         $client = Client::findOrFail($data['client_id']);
-        $key = License::generateKey();
-        License::create([
-            'client_id'=>$client->id,'key_prefix'=>substr($key,0,8),'key_hash'=>License::hashKey($key),
-            'domain'=>$client->domain,'product'=>$client->product,'type'=>$client->billing_model,
-            'outlet_limit'=>$data['outlet_limit'],'status'=>'active','starts_at'=>now()->toDateString(),
+        [, $key] = License::issue([
+            'client_id'=>$client->id,'domain'=>$client->domain,'product'=>$client->product,
+            'type'=>$client->billing_model,'outlet_limit'=>$data['outlet_limit'],
+            'starts_at'=>now()->toDateString(),
             'expires_at'=>$client->billing_model==='monthly' ? $data['expires_at'] : null,
         ]);
-        return back()->with('success','লাইসেন্স তৈরি হয়েছে। কীটি এখনই ক্লায়েন্টকে দিন, পরে আর দেখা যাবে না।')->with('newKey',$key);
+        return back()->with('success','লাইসেন্স তৈরি হয়েছে। কীটি এই লাইসেন্স পেজ থেকেই পরে আবার দেখা ও কপি করা যাবে।')->with('newKey',$key);
+    }
+    public function regenerateLicense(License $license) {
+        $key = $license->regenerate();
+        return back()->with('success','নতুন লাইসেন্স কী তৈরি হয়েছে — পুরোনো কী এখন থেকে আর কাজ করবে না। নতুন কী ক্লায়েন্টকে দিন।')
+            ->with('newKey',$key);
+    }
+    public function revokeLicense(License $license) {
+        $license->revoke();
+        return back()->with('success','লাইসেন্স বাতিল (revoke) করা হয়েছে — এই কী দিয়ে আর সফটওয়্যার চলবে না। দরকার হলে Regenerate করে নতুন কী চালু করুন।');
     }
     public function invoices(Request $request) {
         Billing::ensureSchema();
@@ -166,11 +175,10 @@ class AdminController extends Controller {
             }
             $key = null;
             if (!empty($data['create_license'])) {
-                $key = License::generateKey();
-                License::create(['client_id'=>$client->id,'key_prefix'=>substr($key,0,8),
-                    'key_hash'=>License::hashKey($key),'domain'=>$domain,'product'=>$data['product'],
-                    'type'=>$data['billing_model'],'outlet_limit'=>1+(int)($data['extra_outlets'] ?? 0),
-                    'status'=>'active','starts_at'=>now()->toDateString(),
+                [, $key] = License::issue(['client_id'=>$client->id,'domain'=>$domain,
+                    'product'=>$data['product'],'type'=>$data['billing_model'],
+                    'outlet_limit'=>1+(int)($data['extra_outlets'] ?? 0),
+                    'starts_at'=>now()->toDateString(),
                     'expires_at'=>$data['billing_model']==='monthly' ? now()->addMonths((int)($data['months'] ?? 3))->toDateString() : null]);
             }
             return [$client,$invoice,$key,$plainPassword,$accountCreated];
@@ -178,7 +186,7 @@ class AdminController extends Controller {
         [$client,$invoice,$key,$plainPassword,$accountCreated] = $result;
         $msg = 'লিড থেকে ক্লায়েন্ট তৈরি হয়েছে: '.$client->shop_name;
         if ($invoice) $msg .= ' · বিল '.$invoice->number.' মোট ৳'.number_format($invoice->total).', অগ্রিম প্রদেয় ৳'.number_format($invoice->advance_amount);
-        if ($key) $msg .= ' · লাইসেন্স কী এখনই কপি করুন, পরে দেখা যাবে না।';
+        if ($key) $msg .= ' · লাইসেন্স কী তৈরি হয়েছে — লাইসেন্স পেজ থেকে পরে আবার দেখা ও কপি করা যাবে।';
         // Checkbox select thakle client mail pabe: invoice mail + login mail (auto password).
         // Mail fail holeo convert atke thakbe na — status flash-e janano hobe.
         if (!empty($data['email'])) {

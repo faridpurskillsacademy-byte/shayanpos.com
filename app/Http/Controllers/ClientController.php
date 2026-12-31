@@ -4,6 +4,7 @@ use App\Models\{Client, Invoice, SupportTicket}; use Illuminate\Http\Request; us
 class ClientController extends Controller {
     private function client(): ?Client { return Client::where('user_id', auth()->id())->first(); }
     public function dashboard() {
+        \App\Models\License::ensureSchema();
         $client = $this->client();
         return view('client.dashboard', ['client' => $client,
             'licenses' => $client?->licenses()->latest()->get() ?? collect(),

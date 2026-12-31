@@ -20,6 +20,8 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::post('/clients', [AdminController::class,'storeClient'])->name('clients.store');
     Route::get('/licenses', [AdminController::class,'licenses'])->name('licenses');
     Route::post('/licenses', [AdminController::class,'storeLicense'])->name('licenses.store');
+    Route::post('/licenses/{license}/regenerate', [AdminController::class,'regenerateLicense'])->name('licenses.regenerate');
+    Route::post('/licenses/{license}/revoke', [AdminController::class,'revokeLicense'])->name('licenses.revoke');
     Route::get('/invoices', [AdminController::class,'invoices'])->name('invoices');
     Route::post('/invoices', [AdminController::class,'storeInvoice'])->name('invoices.store');
     Route::get('/invoices/{invoice}/pdf', [AdminController::class,'invoicePdf'])->name('invoices.pdf');
