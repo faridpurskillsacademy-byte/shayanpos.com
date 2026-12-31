@@ -11,7 +11,7 @@ class ClientController extends Controller {
     }
     private function ownInvoice(Invoice $invoice): Invoice {
         abort_unless($this->client() && $invoice->client_id === $this->client()->id, 403);
-        return $invoice->load('client');
+        \App\Support\Billing::ensureSchema(); return $invoice->load(['client','items']);
     }
     public function invoicePdf(Invoice $invoice, InvoicePdf $pdf) {
         $invoice = $this->ownInvoice($invoice);

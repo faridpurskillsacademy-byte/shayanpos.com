@@ -1,7 +1,8 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Client, Invoice, Lead, License, Payment, SupportTicket};
-use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf; use App\Support\SiteSettings;
+use App\Models\{Client, Invoice, Lead, License, Payment, SupportTicket, User};
+use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf; use App\Support\{Billing, SiteSettings};
+use Illuminate\Support\Facades\DB;
 class AdminController extends Controller {
     public function dashboard() {
         return view('admin.dashboard', [
@@ -47,42 +48,136 @@ class AdminController extends Controller {
         ]);
         return back()->with('success','লাইসেন্স তৈরি হয়েছে। কীটি এখনই ক্লায়েন্টকে দিন, পরে আর দেখা যাবে না।')->with('newKey',$key);
     }
-    public function invoices() {
-        return view('admin.invoices', ['invoices' => Invoice::with('client')->latest()->paginate(25),
-            'clients' => Client::orderBy('shop_name')->get()]);
+    public function invoices(Request $request) {
+        Billing::ensureSchema();
+        return view('admin.invoices', ['invoices' => Invoice::with(['client','items','payments'])->latest()->paginate(25),
+            'clients' => Client::orderBy('shop_name')->get(),
+            'presets' => Billing::presets(), 'products' => config('shayanpos.products'),
+            'preselect' => (int) $request->query('client_id', 0)]);
     }
     public function storeInvoice(Request $request) {
         $data = $request->validate([
-            'client_id'=>'required|exists:clients,id','title'=>'required|string|max:200',
-            'subtotal'=>'required|integer|min:0','discount_type'=>'nullable|in:percent,fixed',
+            'client_id'=>'required|exists:clients,id','title'=>'nullable|string|max:200',
+            'items'=>'nullable|array|min:1','items.*.code'=>'nullable|string|max:50',
+            'items.*.description'=>'required|string|max:200','items.*.quantity'=>'required|integer|min:1|max:1000',
+            'items.*.unit_price'=>'required|integer|min:0',
+            'subtotal'=>'nullable|integer|min:0','discount_type'=>'nullable|in:percent,fixed',
             'discount_value'=>'nullable|integer|min:0','discount_reason'=>'nullable|string|max:200',
+            'advance_percent'=>'nullable|integer|min:0|max:100','notes'=>'nullable|string|max:500',
             'due_date'=>'nullable|date',
         ]);
-        $discount = 0;
-        if (!empty($data['discount_type']) && !empty($data['discount_value'])) {
-            abort_if(empty($data['discount_reason']), 422, 'ডিসকাউন্টের কারণ লিখতে হবে।');
-            $discount = $data['discount_type']==='percent'
-                ? intdiv($data['subtotal'] * min($data['discount_value'],100), 100)
-                : min($data['discount_value'], $data['subtotal']);
-        }
-        Invoice::create($data + [
-            'number'=>'SHP-INV-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
-            'discount_amount'=>$discount,'total'=>$data['subtotal']-$discount,'status'=>'unpaid',
+        $client = Client::findOrFail($data['client_id']);
+        $rows = $data['items'] ?? [['code'=>'custom','description'=>$data['title'] ?? 'ShayanPOS','quantity'=>1,'unit_price'=>$data['subtotal'] ?? 0]];
+        $invoice = Billing::createInvoice($client, $rows, $data + ['advance_percent'=>$data['advance_percent'] ?? Billing::advancePercent($client->billing_model)]);
+        return back()->with('success','বিল তৈরি হয়েছে: '.$invoice->number.' — মোট ৳'.number_format($invoice->total).', অগ্রিম প্রদেয় ৳'.number_format($invoice->advance_amount));
+    }
+    public function storePayment(Request $request, Invoice $invoice) {
+        $data = $request->validate([
+            'amount'=>'required|integer|min:1','method'=>'required|in:bkash,rocket,nagad,bank,cash',
+            'trxid'=>'nullable|string|max:60','paid_at'=>'nullable|date',
         ]);
-        return back()->with('success','ইনভয়েস তৈরি হয়েছে।');
+        $due = max($invoice->total - $invoice->paidAmount(), 0);
+        abort_if($due <= 0, 422, 'এই বিল ইতিমধ্যে পুরো পরিশোধিত।');
+        abort_if($data['amount'] > $due, 422, 'বকেয়া ৳'.number_format($due).' — এর বেশি পেমেন্ট নেওয়া যাবে না।');
+        Payment::create(['invoice_id'=>$invoice->id,'method'=>$data['method'],'amount'=>$data['amount'],
+            'trxid'=>$data['trxid'] ?? null,'status'=>'verified','paid_at'=>$data['paid_at'] ?? now()]);
+        $paid = $invoice->fresh()->paidAmount();
+        $invoice->update(['status'=> $paid >= $invoice->total ? 'paid' : 'partial']);
+        return back()->with('success','পেমেন্ট যোগ হয়েছে ৳'.number_format($data['amount']).' — বকেয়া ৳'.number_format(max($invoice->total-$paid,0)));
     }
     public function invoicePdf(Invoice $invoice, InvoicePdf $pdf) {
-        $invoice->load('client');
+        Billing::ensureSchema(); $invoice->load(['client','items']);
         return response($pdf->render($invoice), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$invoice->number.'.pdf"',
         ]);
     }
     public function invoicePrint(Invoice $invoice) {
-        $invoice->load('client');
+        Billing::ensureSchema(); $invoice->load(['client','items']);
         return view('invoices.print', ['invoice' => $invoice, 'pdfUrl' => '/admin/invoices/'.$invoice->id.'/pdf']);
     }
-    public function leads() { return view('admin.leads', ['leads' => Lead::latest()->paginate(25)]); }
+    public function leads() {
+        Billing::ensureSchema();
+        return view('admin.leads', ['leads' => Lead::with('client')->latest()->paginate(25)]);
+    }
+    public function leadStatus(Request $request, Lead $lead) {
+        $data = $request->validate(['status'=>'required|in:new,contacted,lost']);
+        abort_if($lead->status === 'converted', 422, 'কনভার্ট করা লিডের স্ট্যাটাস বদলানো যাবে না।');
+        $lead->update($data);
+        return back()->with('success','লিড স্ট্যাটাস আপডেট হয়েছে।');
+    }
+    public function leadConvertForm(Lead $lead) {
+        Billing::ensureSchema();
+        if ($lead->client_id) return redirect('/admin/invoices?client_id='.$lead->client_id)
+            ->with('success','এই লিড আগেই ক্লায়েন্ট হয়েছে — এখান থেকে নতুন বিল বানান।');
+        return view('admin.lead-convert', ['lead'=>$lead,'presets'=>Billing::presets(),
+            'products'=>config('shayanpos.products'),
+            'defaultItems'=>Billing::defaultItems($lead->product, $lead->billing_model ?? 'lifetime', 3, 0)]);
+    }
+    public function convertLead(Request $request, Lead $lead) {
+        Billing::ensureSchema();
+        abort_if($lead->client_id, 422, 'এই লিড আগেই ক্লায়েন্ট হয়েছে।');
+        $data = $request->validate([
+            'shop_name'=>'required|string|max:150','owner_name'=>'required|string|max:100',
+            'email'=>'nullable|email','phone'=>'required|string|max:20',
+            'domain'=>'required|string|max:150','product'=>'required|in:pos,pos_website',
+            'billing_model'=>'required|in:lifetime,monthly','hosting_provider'=>'nullable|string|max:100',
+            'extra_outlets'=>'nullable|integer|min:0|max:100','months'=>'nullable|integer|min:3|max:24',
+            'create_invoice'=>'nullable|boolean','create_license'=>'nullable|boolean','create_account'=>'nullable|boolean',
+            'items'=>'nullable|array','items.*.code'=>'nullable|string|max:50',
+            'items.*.description'=>'required|string|max:200','items.*.quantity'=>'required|integer|min:1|max:1000',
+            'items.*.unit_price'=>'required|integer|min:0',
+            'discount_type'=>'nullable|in:percent,fixed','discount_value'=>'nullable|integer|min:0',
+            'discount_reason'=>'nullable|string|max:200','advance_percent'=>'nullable|integer|min:0|max:100',
+            'due_date'=>'nullable|date','notes'=>'nullable|string|max:500',
+        ]);
+        $domain = strtolower(preg_replace('#^https?://|/.*$#','',trim($data['domain'])));
+        abort_if(Client::where('domain',$domain)->exists(), 422, 'এই ডোমেইনে আগেই ক্লায়েন্ট আছে।');
+        $result = DB::transaction(function () use ($data,$domain,$lead) {
+            $userId = null;
+            if (!empty($data['email'])) {
+                $user = User::where('email',$data['email'])->first();
+                if (!$user && !empty($data['create_account'])) {
+                    $user = new User(['name'=>$data['owner_name'],'email'=>$data['email'],'phone'=>$data['phone'],
+                        'password'=>Str::random(24)]);
+                    $user->forceFill(['role'=>'client'])->save();
+                }
+                $userId = $user?->id;
+            }
+            $client = Client::create([
+                'user_id'=>$userId,'shop_name'=>$data['shop_name'],'owner_name'=>$data['owner_name'],
+                'email'=>$data['email'] ?? null,'phone'=>$data['phone'],'domain'=>$domain,
+                'product'=>$data['product'],'billing_model'=>$data['billing_model'],'status'=>'pending',
+                'hosting_provider'=>$data['hosting_provider'] ?? ($data['billing_model']==='monthly' ? 'Faridpur Web Host' : null),
+                'support_until'=>now()->addMonth()->toDateString(),
+                'notes'=>trim(($lead->address ? 'ঠিকানা: '.$lead->address.' ' : '').($lead->message ?? '')) ?: null,
+            ]);
+            $lead->update(['status'=>'converted','client_id'=>$client->id]);
+            $invoice = null;
+            if (!empty($data['create_invoice'])) {
+                $rows = $data['items'] ?? Billing::defaultItems($data['product'],$data['billing_model'],
+                    (int)($data['months'] ?? 3),(int)($data['extra_outlets'] ?? 0));
+                $invoice = Billing::createInvoice($client,$rows,$data + [
+                    'title'=>Billing::titleFor($data['product'],$data['billing_model']),
+                    'advance_percent'=>$data['advance_percent'] ?? Billing::advancePercent($data['billing_model'])]);
+            }
+            $key = null;
+            if (!empty($data['create_license'])) {
+                $key = License::generateKey();
+                License::create(['client_id'=>$client->id,'key_prefix'=>substr($key,0,8),
+                    'key_hash'=>License::hashKey($key),'domain'=>$domain,'product'=>$data['product'],
+                    'type'=>$data['billing_model'],'outlet_limit'=>1+(int)($data['extra_outlets'] ?? 0),
+                    'status'=>'active','starts_at'=>now()->toDateString(),
+                    'expires_at'=>$data['billing_model']==='monthly' ? now()->addMonths((int)($data['months'] ?? 3))->toDateString() : null]);
+            }
+            return [$client,$invoice,$key];
+        });
+        [$client,$invoice,$key] = $result;
+        $msg = 'লিড থেকে ক্লায়েন্ট তৈরি হয়েছে: '.$client->shop_name;
+        if ($invoice) $msg .= ' · বিল '.$invoice->number.' মোট ৳'.number_format($invoice->total).', অগ্রিম প্রদেয় ৳'.number_format($invoice->advance_amount);
+        if ($key) $msg .= ' · লাইসেন্স কী এখনই কপি করুন, পরে দেখা যাবে না।';
+        return redirect('/admin/invoices?client_id='.$client->id)->with('success',$msg)->with('newKey',$key);
+    }
     public function settings() { return view('admin.settings', ['settings' => SiteSettings::all()]); }
     public function updateSettings(Request $request) {
         $data = $request->validate([

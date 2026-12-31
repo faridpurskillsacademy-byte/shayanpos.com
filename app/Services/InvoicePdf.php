@@ -65,13 +65,29 @@ class InvoicePdf {
         $this->rect(42, $top, 511, 34, $green);
         $this->text(56, $top + 12, 'DESCRIPTION', 10.5, true, $white);
         $this->textRight(539, $top + 12, 'AMOUNT', 10.5, true, $white);
-        $this->rect(42, $top - 52, 511, 52, [0.96,0.99,0.96]);
-        $this->text(56, $top - 30, $title, 12.5, true, $ink);
-        $this->text(56, $top - 47, 'License domain: ' . $c->domain, 10, false, $muted);
-        $this->textRight(539, $top - 32, $this->money($invoice->subtotal), 12.5, true, $ink);
+        $items = $invoice->relationLoaded('items') ? $invoice->items : collect();
+        $iy = $top;
+        if ($items->count()) {
+            foreach ($items as $it) {
+                $iy -= 40;
+                $this->rect(42, $iy - 6, 511, 40, [0.96,0.99,0.96]);
+                $label = \App\Support\Billing::preset($it->code ?? '')['en'] ?? $title;
+                if ($it->quantity > 1) $label .= ' x ' . $it->quantity;
+                $this->text(56, $iy + 12, substr($label,0,58), 11.5, true, $ink);
+                $this->textRight(539, $iy + 12, $this->money($it->amount), 11.5, true, $ink);
+            }
+            $iy -= 24;
+            $this->text(56, $iy, 'License domain: ' . $c->domain, 10, false, $muted);
+        } else {
+            $this->rect(42, $top - 52, 511, 52, [0.96,0.99,0.96]);
+            $this->text(56, $top - 30, $title, 12.5, true, $ink);
+            $this->text(56, $top - 47, 'License domain: ' . $c->domain, 10, false, $muted);
+            $this->textRight(539, $top - 32, $this->money($invoice->subtotal), 12.5, true, $ink);
+            $iy = $top - 52;
+        }
 
         // Totals
-        $ty = $top - 92;
+        $ty = $iy - 40;
         $rows = [['Subtotal', $invoice->subtotal]];
         if ($invoice->discount_amount > 0) {
             $label = 'Discount' . ($invoice->discount_reason && $this->esc($invoice->discount_reason) ? ' (' . $this->esc($invoice->discount_reason) . ')' : '');
@@ -87,6 +103,10 @@ class InvoicePdf {
         $this->text(362, $ty, 'TOTAL', 13, true, $white);
         $this->textRight(539, $ty, $this->money($invoice->total), 14, true, $lime);
         $ty -= 44;
+        if (($invoice->advance_amount ?? 0) > 0 && $invoice->advance_amount < $invoice->total && $paid < $invoice->advance_amount) {
+            $this->text(360, $ty, 'Advance payable now', 11.5, true, $ink);
+            $this->textRight(539, $ty, $this->money($invoice->advance_amount - $paid), 11.5, true, $ink); $ty -= 22;
+        }
         if ($paid > 0) {
             $this->text(360, $ty, 'Paid', 11.5, false, $muted);
             $this->textRight(539, $ty, $this->money($paid), 11.5, true, $ink); $ty -= 22;

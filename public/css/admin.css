@@ -171,3 +171,25 @@ body.collapsed .profile-btn{padding:8px 6px}
 .bar{width:100%;background:linear-gradient(180deg,#8fd41a,#0e7a4d);border-radius:12px 12px 0 0;min-height:5px}
 @media(max-width:900px){.report-grid{grid-template-columns:1fr}.bars{gap:8px}.bar-col b{font-size:11px}}
 @media print{.sidebar,.topbar,.report-filter{display:none!important}.main{margin:0!important}}
+
+/* Dynamic bill builder + lead convert */
+.bill-builder{border:1.5px solid #cfe8c9;background:#f7fcf3;border-radius:20px;padding:20px;display:grid;gap:16px}
+.bill-head h2{margin:0}.bill-head p{margin:4px 0 0;color:var(--muted);font-weight:600}
+.bill-templates{display:flex;gap:9px;flex-wrap:wrap}
+.bill-rows{display:grid;gap:12px}
+.bill-row{display:grid;grid-template-columns:230px 1fr 110px 140px 110px 40px;gap:11px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.bill-row label small,.bill-foot label small{display:block;color:var(--muted);font-weight:600}
+.bill-line{text-align:right}.bill-line small{display:block;color:var(--muted);font-weight:700}.bill-line b{color:var(--forest);font-size:17px}
+.bill-remove{width:38px;height:42px;border:0;border-radius:12px;background:#ffe3e3;color:#b91c1c;font-weight:900;cursor:pointer}
+.bill-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px}
+.bill-totals{margin-left:auto;width:min(380px,100%);background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px 19px;display:grid;gap:8px}
+.bill-totals div{display:flex;justify-content:space-between;color:#40584b;font-weight:700}
+.bill-totals .grand{background:var(--forest);color:#fff;border-radius:13px;padding:12px 15px;font-size:18px}
+.bill-totals .grand b{color:var(--lime)}
+.bill-totals .advance{color:var(--green);font-size:17px}
+.convert-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px}
+.inline-form select{padding:7px 10px;border-radius:999px;font-weight:700}
+.pay-box{margin-top:9px}.pay-box summary{cursor:pointer;font-weight:800;color:var(--green);white-space:nowrap}
+.pay-form{display:grid;gap:10px;margin-top:11px;min-width:230px;background:#f7fcf3;border:1px solid #cfe8c9;border-radius:15px;padding:14px}
+@media(max-width:1100px){.bill-row{grid-template-columns:1fr 1fr}.bill-line{text-align:left}}
+@media(max-width:560px){.bill-row{grid-template-columns:1fr}.bill-builder{padding:15px}}

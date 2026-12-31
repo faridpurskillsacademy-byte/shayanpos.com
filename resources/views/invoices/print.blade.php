@@ -35,13 +35,18 @@ th:last-child,td:last-child{text-align:right}td{padding:15px 16px;border-bottom:
 <div class="right"><small>ইনভয়েস তারিখ</small><p><b>{{ $invoice->created_at->format('d M Y') }}</b></p>
 <small>পেমেন্টের শেষ তারিখ</small><p><b>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</b></p>
 <small>প্রোডাক্ট</small><p><b>{{ $invoice->client->product==='pos_website' ? 'POS + ওয়েবসাইট' : 'POS' }} · {{ $invoice->client->billing_model==='monthly' ? 'মাসিক' : 'এককালীন' }}</b></p></div></div>
-<table><tr><th>বিবরণ</th><th>পরিমাণ</th></tr>
-<tr><td><b>{{ $invoice->title }}</b><br><small>লাইসেন্স ডোমেইন: {{ $invoice->client->domain }}</small></td>
-<td>৳{{ number_format($invoice->subtotal) }}</td></tr></table>
+<table><tr><th>বিবরণ</th><th>পরিমাণ</th><th>একক দাম</th><th>মোট</th></tr>
+@forelse($invoice->items as $it)
+<tr><td><b>{{ $it->description }}</b></td><td>{{ $it->quantity }}</td><td>৳{{ number_format($it->unit_price) }}</td><td>৳{{ number_format($it->amount) }}</td></tr>
+@empty
+<tr><td><b>{{ $invoice->title }}</b><br><small>লাইসেন্স ডোমেইন: {{ $invoice->client->domain }}</small></td><td>1</td><td>৳{{ number_format($invoice->subtotal) }}</td><td>৳{{ number_format($invoice->subtotal) }}</td></tr>
+@endforelse</table>
+<p style="color:#5d7267">লাইসেন্স ডোমেইন: {{ $invoice->client->domain }}@if($invoice->notes) · {{ $invoice->notes }}@endif</p>
 <div class="totals">
 <div><span>সাবটোটাল</span><span>৳{{ number_format($invoice->subtotal) }}</span></div>
 @if($invoice->discount_amount>0)<div><span>ডিসকাউন্ট{{ $invoice->discount_reason ? ' ('.$invoice->discount_reason.')' : '' }}</span><span>- ৳{{ number_format($invoice->discount_amount) }}</span></div>@endif
 <div class="grand"><span>মোট</span><span>৳{{ number_format($invoice->total) }}</span></div>
+@if(($invoice->advance_amount ?? 0)>0 && $invoice->advance_amount<$invoice->total)<div><span>এখন অগ্রিম প্রদেয়</span><span><b>৳{{ number_format($invoice->advance_amount) }}</b></span></div>@endif
 @if($invoice->paidAmount()>0)<div><span>পরিশোধিত</span><span>৳{{ number_format($invoice->paidAmount()) }}</span></div>
 <div><span><b>বকেয়া</b></span><span><b>৳{{ number_format(max($invoice->total-$invoice->paidAmount(),0)) }}</b></span></div>@endif
 </div>

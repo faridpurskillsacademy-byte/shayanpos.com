@@ -1,6 +1,6 @@
 <?php
 namespace Tests\Feature;
-use App\Models\{Client, License, User};
+use App\Models\{Client, Invoice, Lead, License, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 class ShayanPosTest extends TestCase {
@@ -62,5 +62,42 @@ class ShayanPosTest extends TestCase {
             ->assertOk()->assertJson(['valid'=>true,'result'=>'valid']);
         $this->postJson('/api/license/verify', ['key'=>$key,'domain'=>'other.example.com'])
             ->assertStatus(403)->assertJson(['valid'=>false,'result'=>'domain_mismatch']);
+    }
+
+    public function test_lead_convert_creates_client_and_dynamic_bill(): void {
+        $admin = User::factory()->create(['role'=>'admin']);
+        $lead = Lead::create(['name'=>'Owner','shop_name'=>'Test Shop','phone'=>'01700000000',
+            'email'=>'owner@example.com','product'=>'pos_website','billing_model'=>'monthly','address'=>'Faridpur','status'=>'new']);
+        $this->actingAs($admin)->get('/admin/leads')->assertOk()->assertSee('ক্লায়েন্ট করুন');
+        $this->actingAs($admin)->get('/admin/leads/'.$lead->id.'/convert')->assertOk()
+            ->assertSee('সেটআপ ফি')->assertSee('data-bill-builder', false);
+        $this->actingAs($admin)->post('/admin/leads/'.$lead->id.'/convert', [
+            'shop_name'=>'Test Shop','owner_name'=>'Owner','phone'=>'01700000000','email'=>'owner@example.com',
+            'domain'=>'testshop.example.com','product'=>'pos_website','billing_model'=>'monthly',
+            'months'=>3,'extra_outlets'=>1,'create_invoice'=>1,'create_license'=>1,'create_account'=>1,
+            'items'=>[
+                ['code'=>'setup_pos_website','description'=>'Setup','quantity'=>1,'unit_price'=>8000],
+                ['code'=>'monthly_pos_website','description'=>'Monthly 3','quantity'=>3,'unit_price'=>3500],
+                ['code'=>'outlet_monthly','description'=>'Outlet','quantity'=>3,'unit_price'=>500],
+            ],'advance_percent'=>100,
+        ])->assertRedirect();
+        $lead->refresh(); $this->assertSame('converted',$lead->status); $this->assertNotNull($lead->client_id);
+        $invoice = Invoice::where('client_id',$lead->client_id)->firstOrFail();
+        $this->assertSame(20000,$invoice->total); $this->assertSame(20000,$invoice->advance_amount);
+        $this->assertSame(3,$invoice->items()->count());
+        $this->assertDatabaseHas('licenses',['client_id'=>$lead->client_id,'outlet_limit'=>2]);
+        $this->assertDatabaseHas('users',['email'=>'owner@example.com','role'=>'client']);
+        // payment add -> partial -> paid
+        $this->actingAs($admin)->post('/admin/invoices/'.$invoice->id.'/payments',
+            ['amount'=>10000,'method'=>'bkash','trxid'=>'T1'])->assertRedirect();
+        $this->assertSame('partial',$invoice->fresh()->status);
+        $this->actingAs($admin)->post('/admin/invoices/'.$invoice->id.'/payments',
+            ['amount'=>10000,'method'=>'nagad'])->assertRedirect();
+        $this->assertSame('paid',$invoice->fresh()->status);
+        // yearly template math: 12 months pay 10
+        $items = \App\Support\Billing::defaultItems('pos','monthly',12,0);
+        $this->assertSame(5000 + 10*2000, collect($items)->sum(fn($i)=>$i['quantity']*$i['unit_price']));
+        $life = \App\Support\Billing::defaultItems('pos','lifetime',3,2);
+        $this->assertSame(25000 + 2*5000, collect($life)->sum(fn($i)=>$i['quantity']*$i['unit_price']));
     }
 }
