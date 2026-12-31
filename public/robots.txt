@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /client
+Disallow: /login
+
+Sitemap: https://shayanpos.com/sitemap.xml

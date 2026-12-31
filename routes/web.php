@@ -3,10 +3,15 @@ use App\Http\Controllers\{AdminController, AuthController, ClientController, Hom
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class,'index'])->name('home');
+Route::get('/sitemap.xml', [HomeController::class,'sitemap'])->name('sitemap');
 Route::post('/lead', [HomeController::class,'storeLead'])->middleware('throttle:10,1')->name('lead.store');
 Route::get('/{slug}', [HomeController::class,'page'])->whereIn('slug',['privacy','terms','refund']);
 Route::get('/login', [AuthController::class,'showLogin'])->middleware('guest')->name('login');
 Route::post('/login', [AuthController::class,'login'])->middleware(['guest','throttle:10,1']);
+Route::get('/forgot-password', [AuthController::class,'showForgotPassword'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [AuthController::class,'sendResetLink'])->middleware(['guest','throttle:5,1'])->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class,'showResetPassword'])->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [AuthController::class,'resetPassword'])->middleware(['guest','throttle:10,1'])->name('password.update');
 Route::post('/logout', [AuthController::class,'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -20,6 +25,8 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/invoices/{invoice}/pdf', [AdminController::class,'invoicePdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/print', [AdminController::class,'invoicePrint'])->name('invoices.print');
     Route::get('/leads', [AdminController::class,'leads'])->name('leads');
+    Route::get('/settings', [AdminController::class,'settings'])->name('settings');
+    Route::post('/settings', [AdminController::class,'updateSettings'])->name('settings.update');
 });
 Route::middleware(['auth','role:client'])->prefix('client')->name('client.')->group(function () {
     Route::get('/', [ClientController::class,'dashboard'])->name('dashboard');

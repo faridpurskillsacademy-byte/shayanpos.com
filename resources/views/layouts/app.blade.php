@@ -1,12 +1,36 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@yield('title','ShayanPOS — দোকানের POS সফটওয়্যার')</title>
-<meta name="description" content="@yield('description','ShayanPOS — বাংলাদেশের দোকানের জন্য POS বিলিং, স্টক, বাকি, আউটলেট ও অনলাইন ওয়েবসাইট সফটওয়্যার।')">
+@php $seo = \App\Support\SiteSettings::all(); $canonical = rtrim($seo['canonical_base'],'/').(request()->path()==='/' ? '/' : '/'.request()->path()); @endphp
+<title>@yield('title', $seo['seo_title'])</title>
+<meta name="description" content="@yield('description', $seo['seo_description'])">
+@if($seo['seo_keywords'])<meta name="keywords" content="{{ $seo['seo_keywords'] }}">@endif
+<meta name="robots" content="{{ $seo['robots_index']==='1' ? 'index,follow' : 'noindex,nofollow' }}">
+<link rel="canonical" href="{{ $canonical }}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ShayanPOS">
+<meta property="og:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
+<meta property="og:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
+<meta property="og:url" content="{{ $canonical }}">
+@if($seo['og_image'])<meta property="og:image" content="{{ $seo['og_image'] }}">@endif
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
+<meta name="twitter:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
+@if($seo['og_image'])<meta name="twitter:image" content="{{ $seo['og_image'] }}">@endif
+@if($seo['google_verification'])<meta name="google-site-verification" content="{{ $seo['google_verification'] }}">@endif
+@if($seo['bing_verification'])<meta name="msvalidate.01" content="{{ $seo['bing_verification'] }}">@endif
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>'ShayanPOS','url'=>rtrim($seo['canonical_base'],'/'),'logo'=>$seo['og_image'],'email'=>config('shayanpos.contact_email'),'description'=>$seo['seo_description']], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>
+@if($seo['gtm_id'])<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $seo['gtm_id'] }}');</script>@endif
+@if($seo['ga4_id'])<script async src="https://www.googletagmanager.com/gtag/js?id={{ $seo['ga4_id'] }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $seo['ga4_id'] }}');</script>@endif
+@if($seo['meta_pixel_id'])<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ $seo['meta_pixel_id'] }}');fbq('track','PageView');</script>@endif
+@if($seo['tiktok_pixel_id'])<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('{{ $seo['tiktok_pixel_id'] }}');ttq.page();}(window,document,'ttq');</script>@endif
+@if($seo['clarity_id'])<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","{{ $seo['clarity_id'] }}");</script>@endif
+@if($seo['custom_head_script']){!! $seo['custom_head_script'] !!}@endif
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('shayanpos.version') }}"></head>
 <body>
+@if($seo['gtm_id'])<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $seo['gtm_id'] }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>@endif
+@if($seo['meta_pixel_id'])<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $seo['meta_pixel_id'] }}&ev=PageView&noscript=1" alt=""></noscript>@endif
 <div class="topwrap"><header class="top"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
 <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
 <nav id="mainnav"><a href="/#features">ফিচার</a><a href="/#demo">ডেমো</a><a href="/#pricing">প্রাইসিং</a><a href="/#faq">জিজ্ঞাসা</a>
@@ -35,4 +59,5 @@ document.querySelectorAll('[data-count]').forEach(el=>{
   cio.observe(el);
 });
 </script>
+@if($seo['custom_body_script']){!! $seo['custom_body_script'] !!}@endif
 </body></html>

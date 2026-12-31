@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\Lead; use Illuminate\Http\Request;
+use App\Models\Lead; use Illuminate\Http\Request; use App\Support\SiteSettings;
 class HomeController extends Controller {
     public function index() { return view('home', ['products' => config('shayanpos.products')]); }
     public function storeLead(Request $request) {
@@ -13,6 +13,16 @@ class HomeController extends Controller {
         unset($data['website']);
         Lead::create($data);
         return back()->with('success', 'ধন্যবাদ! আমরা শীঘ্রই যোগাযোগ করব।')->withFragment('order');
+    }
+    public function sitemap() {
+        $base = rtrim(SiteSettings::get('canonical_base') ?: url('/'), '/');
+        $urls = [['/', '1.0'], ['/privacy', '0.5'], ['/terms', '0.5'], ['/refund', '0.5']];
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        foreach ($urls as [$path, $priority]) {
+            $xml .= "\n<url><loc>".e($base.$path)."</loc><changefreq>weekly</changefreq><priority>{$priority}</priority></url>";
+        }
+        $xml .= "\n</urlset>";
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
     }
     public function page(string $slug) {
         abort_unless(in_array($slug, ['privacy','terms','refund'], true), 404);

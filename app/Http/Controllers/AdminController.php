@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Client, Invoice, Lead, License, SupportTicket};
-use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf;
+use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf; use App\Support\SiteSettings;
 class AdminController extends Controller {
     public function dashboard() {
         return view('admin.dashboard', [
@@ -83,4 +83,33 @@ class AdminController extends Controller {
         return view('invoices.print', ['invoice' => $invoice, 'pdfUrl' => '/admin/invoices/'.$invoice->id.'/pdf']);
     }
     public function leads() { return view('admin.leads', ['leads' => Lead::latest()->paginate(25)]); }
+    public function settings() { return view('admin.settings', ['settings' => SiteSettings::all()]); }
+    public function updateSettings(Request $request) {
+        $data = $request->validate([
+            'seo_title' => 'required|string|max:180',
+            'seo_description' => 'required|string|max:320',
+            'seo_keywords' => 'nullable|string|max:500',
+            'canonical_base' => 'required|url|max:200',
+            'og_title' => 'nullable|string|max:180',
+            'og_description' => 'nullable|string|max:320',
+            'og_image' => 'nullable|url|max:500',
+            'google_verification' => 'nullable|string|max:200',
+            'bing_verification' => 'nullable|string|max:200',
+            'ga4_id' => ['nullable','string','max:30','regex:/^G-[A-Z0-9-]+$/i'],
+            'gtm_id' => ['nullable','string','max:30','regex:/^GTM-[A-Z0-9]+$/i'],
+            'meta_pixel_id' => ['nullable','string','max:30','regex:/^[0-9]+$/'],
+            'tiktok_pixel_id' => ['nullable','string','max:50','regex:/^[A-Z0-9]+$/i'],
+            'clarity_id' => ['nullable','string','max:50','regex:/^[A-Z0-9]+$/i'],
+            'custom_head_script' => 'nullable|string|max:20000',
+            'custom_body_script' => 'nullable|string|max:20000',
+        ], [
+            'ga4_id.regex' => 'GA4 ID ঠিক ফরম্যাটে দিন, যেমন G-XXXXXXXXXX',
+            'gtm_id.regex' => 'GTM ID ঠিক ফরম্যাটে দিন, যেমন GTM-XXXXXXX',
+            'meta_pixel_id.regex' => 'Meta Pixel ID শুধু সংখ্যা হবে।',
+        ]);
+        $data['canonical_base'] = rtrim($data['canonical_base'], '/');
+        $data['robots_index'] = $request->boolean('robots_index') ? '1' : '0';
+        SiteSettings::save($data);
+        return back()->with('success', 'SEO ও Tracking সেটিংস সেভ হয়েছে। ওয়েবসাইটে সাথে সাথে চালু।');
+    }
 }

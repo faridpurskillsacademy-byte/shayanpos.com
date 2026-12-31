@@ -60,3 +60,16 @@ POST https://shayanpos.com/api/license/verify
 
 সঠিক ডোমেইনে `valid: true`; অন্য ডোমেইনে 403 `domain_mismatch`।
 মাসিকে মেয়াদ শেষে ৭ দিন গ্রেস, তারপর read-only (ক্লায়েন্ট সিস্টেমে প্রয়োগ হবে)।
+
+## SEO, Tracking ও পাসওয়ার্ড রিসেট
+
+- Admin → **SEO ও Tracking** (`/admin/settings`): SEO title/description/keywords,
+  canonical, OG title/description/image, robots index, Google/Bing verification,
+  GA4, GTM, Meta Pixel, TikTok Pixel, Microsoft Clarity, custom head/body script।
+  সেভ করলেই public সাইটে চালু; admin প্যানেলে tracking চলে না।
+  Sitemap: `/sitemap.xml`।
+- Login পেজে center logo, password eye toggle ও **পাসওয়ার্ড ভুলে গেছেন?** লিংক।
+  `/forgot-password` থেকে email-এ reset লিংক যায় (৬০ মিনিট মেয়াদ)।
+- Reset email পাঠাতে সার্ভারের `.env`-তে SMTP ঠিক থাকতে হবে:
+  `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS=contact@shayanpos.com`।
