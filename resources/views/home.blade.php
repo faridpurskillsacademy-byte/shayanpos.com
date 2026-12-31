@@ -1,26 +1,93 @@
 @extends('layouts.app')
 @section('content')
-<section class="hero"><h1>দোকানের হিসাব, স্টক আর বিল — সব এক সফটওয়্যারে</h1>
-<p>অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট। নিজের ডোমেইন ও হোস্টিংয়ে ইনস্টল, ডেটা সম্পূর্ণ আপনার কাছে।</p>
+<section class="hero">
+<div>
+<span class="eyebrow">বাংলাদেশের দোকানের জন্য POS সফটওয়্যার</span>
+<h1>দোকানের হিসাব, স্টক আর বিল — <span class="hl">সব এক সফটওয়্যারে</span></h1>
+<p class="lead">অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট। নিজের ডোমেইন ও হোস্টিংয়ে ইনস্টল, ডেটা সম্পূর্ণ আপনার কাছে।</p>
 <div class="row"><a class="btn big" href="{{ config('shayanpos.demos.pos') }}" target="_blank" rel="noopener">POS ডেমো দেখুন</a>
-<a class="btn big ghost" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো</a></div></section>
+<a class="btn big ghost" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো</a></div>
+<div class="ticks"><span>নিজের ডোমেইনে ইনস্টল</span><span>১৪ দিন অফলাইন সুবিধা</span><span>৭ দিনের গ্যারান্টি</span></div>
+<div class="stats">
+<div class="stat"><b><span data-count="2">0</span>টি</b><small>লাইভ ডেমো</small></div>
+<div class="stat"><b>৳<span data-count="2000">0</span></b><small>মাসিক থেকে শুরু</small></div>
+<div class="stat"><b><span data-count="7">0</span> দিন</b><small>টাকা ফেরত গ্যারান্টি</small></div>
+</div>
+</div>
+<div class="mock" aria-hidden="true">
+<div class="mock-head"><b>আজকের দোকান</b><span class="live">LIVE</span></div>
+<div class="kpis">
+<div class="kpi g"><small>আজকের বিক্রি</small><b>৳৪৮,২৫০</b></div>
+<div class="kpi o"><small>মোট বিল</small><b>১৮৬টি</b></div>
+<div class="kpi b"><small>স্টকে পণ্য</small><b>৩,৪২০</b></div>
+<div class="kpi p"><small>বাকি বকেয়া</small><b>৳১২,৮০০</b></div>
+</div>
+<div class="chart"><i style="height:42%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:100%"></i></div>
+<div class="chip a">বিল <b>#INV-1024</b> · ৳২,৪৫০</div>
+<div class="chip b">স্টক কম: <b>৫টি পণ্য</b></div>
+</div>
+</section>
 
-<section id="features"><h2>ফিচার</h2><div class="grid">
-@foreach(['POS বিলিং ও বারকোড','স্টক ও আউটলেট অনুযায়ী স্টক','বাকি ও কাস্টমার হিসাব','আউটলেট ও স্টক ট্রান্সফার','বিক্রি ও লাভের রিপোর্ট','বারকোড লেবেল প্রিন্ট','মাল্টি-ইউজার ও পারমিশন','অনলাইন ওয়েবসাইট ও COD অর্ডার'] as $f)
-<div class="card"><h3>{{ $f }}</h3></div>@endforeach</div></section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+@foreach(['POS বিলিং','বারকোড স্ক্যান','স্টক ম্যানেজমেন্ট','বাকি হিসাব','আউটলেট সিস্টেম','লাভের রিপোর্ট','লেবেল প্রিন্ট','অনলাইন ওয়েবসাইট','COD অর্ডার','মাল্টি-ইউজার'] as $m)<span>{{ $m }}</span>@endforeach
+@foreach(['POS বিলিং','বারকোড স্ক্যান','স্টক ম্যানেজমেন্ট','বাকি হিসাব','আউটলেট সিস্টেম','লাভের রিপোর্ট','লেবেল প্রিন্ট','অনলাইন ওয়েবসাইট','COD অর্ডার','মাল্টি-ইউজার'] as $m)<span>{{ $m }}</span>@endforeach
+</div></div>
 
-<section id="demo"><h2>দুটি ডেমো, নিজে চালিয়ে দেখুন</h2><div class="grid two">
-<div class="card"><h3>ShayanPOS ডেমো</h3><p>অফলাইন দোকানের জন্য। নমুনা ডেটা দিয়ে বিল, স্টক ও রিপোর্ট চালিয়ে দেখুন।</p>
-<a class="btn" href="{{ config('shayanpos.demos.pos') }}" target="_blank" rel="noopener">ডেমো খুলুন</a></div>
-<div class="card"><h3>POS + ওয়েবসাইট ডেমো</h3><p>অনলাইন দোকানের জন্য। ওয়েবসাইট থেকে অর্ডার, POS-এ স্টক সিঙ্ক।</p>
-<a class="btn" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">ডেমো খুলুন</a></div></div></section>
+<section id="features">
+<div class="sec-head reveal"><span class="eyebrow">ফিচার</span>
+<h2>এক প্ল্যাটফর্মে <span class="hl">সব মডিউল</span></h2>
+<p>বিল থেকে স্টক, বাকি থেকে রিপোর্ট — দোকানের প্রতিদিনের কাজ এক জায়গায়।</p></div>
+<div class="grid">
+@php
+$features=[
+ ['POS বিলিং ও বারকোড','স্ক্যান করে মুহূর্তে বিল, থার্মাল প্রিন্টার সাপোর্ট।','M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M14 8v8M17 8v8'],
+ ['স্টক ও আউটলেট অনুযায়ী স্টক','কোন আউটলেটে কত মাল, এক নজরে দেখুন।','M12 3l8 4v10l-8 4-8-4V7l8-4zM4 7l8 4 8-4M12 11v10'],
+ ['বাকি ও কাস্টমার হিসাব','কার কাছে কত বাকি, খাতা ছাড়াই হিসাব।','M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'],
+ ['আউটলেট ও স্টক ট্রান্সফার','এক আউটলেট থেকে আরেকটিতে মাল পাঠান সহজে।','M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13'],
+ ['বিক্রি ও লাভের রিপোর্ট','দিন, মাস, পণ্য অনুযায়ী বিক্রি ও লাভ।','M4 20V10M10 20V4M16 20v-7M22 20H2'],
+ ['বারকোড লেবেল প্রিন্ট','পণ্যের লেবেল নিজেই প্রিন্ট করুন।','M6 3h12v18H6zM9 7v6M12 7v6M15 7v6M9 17h6'],
+ ['মাল্টি-ইউজার ও পারমিশন','ক্যাশিয়ার, ম্যানেজার — যার যা অধিকার।','M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3zM9 12l2 2 4-4'],
+ ['অনলাইন ওয়েবসাইট ও COD অর্ডার','ওয়েবসাইটের অর্ডার সরাসরি POS স্টকে।','M3 12a9 9 0 109-9M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18'],
+];
+@endphp
+@foreach($features as $i=>[$title,$desc,$path])
+<div class="card feat reveal"><div class="icon c{{ $i+1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}"/></svg></div>
+<h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
+@endforeach
+</div></section>
 
-<section id="pricing"><h2>প্রাইসিং</h2>
-<div class="row center"><button class="btn toggle" data-mode="lifetime">এককালীন</button>
-<button class="btn ghost toggle" data-mode="monthly">মাসিক</button></div>
+<section>
+<div class="sec-head reveal"><span class="eyebrow">শুরু করা সহজ</span>
+<h2>তিন ধাপে <span class="hl">দোকান চালু</span></h2></div>
+<div class="grid">
+<div class="card step s1 reveal"><span class="num">০১</span><h3>প্যাকেজ বাছুন</h3><p>শুধু POS, নাকি POS + ওয়েবসাইট — এককালীন বা মাসিক, যেটা সুবিধা।</p></div>
+<div class="card step s2 reveal"><span class="num">০২</span><h3>নিজের ডোমেইনে ইনস্টল</h3><p>আপনার ডোমেইন ও হোস্টিংয়ে আমরা ইনস্টল করে দিই, ডেটা থাকে আপনার কাছেই।</p></div>
+<div class="card step s3 reveal"><span class="num">০৩</span><h3>ট্রেনিং নিয়ে বিক্রি শুরু</h3><p>১ ঘণ্টা অনলাইন ট্রেনিং আর প্রোডাক্ট আপলোড গাইডসহ শুরু করুন।</p></div>
+</div></section>
+
+<section id="demo">
+<div class="sec-head reveal"><span class="eyebrow">লাইভ ডেমো</span>
+<h2>দুটি ডেমো, <span class="hl">নিজে চালিয়ে দেখুন</span></h2>
+<p>কেনার আগে নমুনা ডেটা দিয়ে পুরো সিস্টেম ঘুরে দেখুন।</p></div>
+<div class="grid two">
+<div class="card demo-card d1 reveal"><h3>ShayanPOS ডেমো</h3><p>অফলাইন দোকানের জন্য। নমুনা ডেটা দিয়ে বিল, স্টক ও রিপোর্ট চালিয়ে দেখুন।</p>
+<a class="btn lime" href="{{ config('shayanpos.demos.pos') }}" target="_blank" rel="noopener">ডেমো খুলুন →</a></div>
+<div class="card demo-card d2 reveal"><h3>POS + ওয়েবসাইট ডেমো</h3><p>অনলাইন দোকানের জন্য। ওয়েবসাইট থেকে অর্ডার, POS-এ স্টক সিঙ্ক।</p>
+<a class="btn lime" href="{{ config('shayanpos.demos.pos_website') }}" target="_blank" rel="noopener">ডেমো খুলুন →</a></div>
+</div></section>
+
+<section id="pricing">
+<div class="sec-head reveal"><span class="eyebrow">প্রাইসিং</span>
+<h2>সহজ ও <span class="hl">স্বচ্ছ দাম</span></h2>
+<p>এককালীন কিনুন অথবা মাসিক ভাড়ায় চালান — দুটোতেই সব ফিচার।</p>
+<div class="row center"><span class="toggle-wrap">
+<button class="btn toggle" data-mode="lifetime">এককালীন</button>
+<button class="btn ghost toggle" data-mode="monthly">মাসিক</button></span></div></div>
 <div class="grid two">
 @foreach($products as $key=>$p)
-<div class="card price"><h3>{{ $p['name'] }}</h3><p>{{ $p['tagline'] }}</p>
+<div class="card price reveal {{ $key==='pos_website' ? 'pop' : '' }}">
+@if($key==='pos_website')<span class="badge">জনপ্রিয়</span>@endif
+<h3>{{ $p['name'] }}</h3><p>{{ $p['tagline'] }}</p>
 <p class="amount" data-lifetime="৳{{ number_format($p['lifetime_price']) }}" data-monthly="৳{{ number_format($p['monthly_price']) }}/মাস">৳{{ number_format($p['lifetime_price']) }}</p>
 <ul><li class="only-lifetime">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০%</li>
 <li class="only-lifetime">১ মাস ফ্রি সাপোর্ট, তারপর ৳{{ number_format($p['support_monthly']) }}/মাস</li>
@@ -29,27 +96,39 @@
 <li class="only-monthly" hidden>বার্ষিক একবারে পেমেন্টে ২ মাস ফ্রি</li>
 <li>অতিরিক্ত আউটলেট: ৳৫,০০০ এককালীন / ৳৫০০ মাসিক</li>
 <li>ডোমেইন ও হোস্টিং আলাদা খরচ</li></ul>
-<a class="btn" href="#order">অর্ডার করুন</a></div>@endforeach</div>
-<p class="note">বোনাস: ফ্রি ইনস্টলেশন ও সেটআপ, ১ ঘণ্টা অনলাইন ট্রেনিং, প্রোডাক্ট আপলোড গাইড, বারকোড লেবেল সেটআপ সাহায্য।
-গ্যারান্টি: ইনস্টলেশনের ৭ দিনের মধ্যে সফটওয়্যার কাজ না করলে সম্পূর্ণ টাকা ফেরত (শর্ত প্রযোজ্য)।</p></section>
+<a class="btn {{ $key==='pos_website' ? 'lime' : '' }}" href="#order">অর্ডার করুন</a></div>@endforeach
+</div>
+<div class="bonus">
+<div class="card b1 reveal"><h3>🎁 বোনাস</h3><p>ফ্রি ইনস্টলেশন ও সেটআপ, ১ ঘণ্টা অনলাইন ট্রেনিং, প্রোডাক্ট আপলোড গাইড, বারকোড লেবেল সেটআপ সাহায্য।</p></div>
+<div class="card b2 reveal"><h3>🛡 গ্যারান্টি</h3><p>ইনস্টলেশনের ৭ দিনের মধ্যে সফটওয়্যার কাজ না করলে সম্পূর্ণ টাকা ফেরত (শর্ত প্রযোজ্য)।</p></div>
+</div></section>
 
-<section id="faq"><h2>সাধারণ জিজ্ঞাসা</h2>
+<section id="faq">
+<div class="sec-head reveal"><span class="eyebrow">জিজ্ঞাসা</span>
+<h2>সাধারণ <span class="hl">প্রশ্নোত্তর</span></h2></div>
+<div class="reveal">
 <details><summary>ডোমেইন ও হোস্টিং কার নামে থাকবে?</summary><p>আপনার নিজের নামে। Faridpur Web Host থেকে বা নিজের পছন্দের জায়গা থেকে কিনতে পারবেন। মাসিক প্যাকেজে হোস্টিং Faridpur Web Host থেকে কেনা বাধ্যতামূলক, ডোমেইন নয়।</p></details>
 <details><summary>ইন্টারনেট না থাকলে চলবে?</summary><p>লাইসেন্স যাচাইয়ের পর ১৪ দিন অফলাইনে চলার সুযোগ থাকে, যাতে দোকান না থামে।</p></details>
 <details><summary>প্রিন্টার ও বারকোড স্ক্যানার চলবে?</summary><p>সাধারণ থার্মাল প্রিন্টার ও USB বারকোড স্ক্যানার সাপোর্ট করে। কেনার আগে মডেল জানালে যাচাই করে দেব।</p></details>
-<details><summary>পেমেন্ট কীভাবে করব?</summary><p>bKash, Rocket, Nagad ও BRAC Bank-এর মাধ্যমে।</p></details></section>
+<details><summary>পেমেন্ট কীভাবে করব?</summary><p>bKash, Rocket, Nagad ও BRAC Bank-এর মাধ্যমে।</p></details>
+</div></section>
 
-<section id="order"><h2>অর্ডার / যোগাযোগ</h2>
-<form method="post" action="/lead" class="form">@csrf
+<section id="order">
+<div class="order-card reveal">
+<div class="sec-head"><span class="eyebrow">অর্ডার / যোগাযোগ</span>
+<h2>আজই <span class="hl">শুরু করুন</span></h2>
+<p>ফর্মটি পূরণ করুন, আমরা কল করে বিস্তারিত জানিয়ে দেব।</p></div>
+<form method="post" action="/lead" class="form two-col">@csrf
 <label>আপনার নাম *<input name="name" required value="{{ old('name') }}"></label>
 <label>দোকানের নাম<input name="shop_name" value="{{ old('shop_name') }}"></label>
 <label>মোবাইল নম্বর *<input name="phone" required value="{{ old('phone') }}"></label>
 <label>ইমেইল<input type="email" name="email" value="{{ old('email') }}"></label>
-<label>কোনটি চান? *<select name="product"><option value="pos">শুধু POS</option>
+<label class="full">কোনটি চান? *<select name="product"><option value="pos">শুধু POS</option>
 <option value="pos_website">POS + ওয়েবসাইট</option></select></label>
-<label>বার্তা<textarea name="message" rows="3">{{ old('message') }}</textarea></label>
+<label class="full">বার্তা<textarea name="message" rows="3">{{ old('message') }}</textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off">
-<button class="btn big">পাঠান</button></form></section>
+<button class="btn big full">পাঠান</button></form>
+</div></section>
 <script>
 document.querySelectorAll('.toggle').forEach(b=>b.onclick=()=>{
  const m=b.dataset.mode;
