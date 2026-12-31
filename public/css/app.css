@@ -208,7 +208,7 @@ footer .fwh-link a{color:var(--lime);font-weight:700}
 display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a9d8bc;font-size:14px}
 .foot-bottom p{margin:0}
 @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr;gap:30px}.foot-brand{grid-column:1/-1}}
-@media(max-width:540px){footer{padding:38px 24px 24px}.foot-grid{grid-template-columns:1fr;gap:26px}.foot-bottom{flex-direction:column}}
+@media(max-width:540px){footer{padding:38px 24px 24px;text-align:center}.foot-grid{grid-template-columns:1fr;gap:26px}footer ul{justify-items:center}.foot-bottom{flex-direction:column;align-items:center;text-align:center}}
 /* ---------- responsive ---------- */
 @media(max-width:960px){
 .hero{grid-template-columns:1fr;gap:38px;padding-top:26px}
@@ -317,3 +317,9 @@ footer .fwh-link{margin-top:6px}
 .lang-menu small{color:#5d7267;font-weight:800}
 .lang-check{margin-left:auto;color:#0e7a4d;font-weight:900}
 @media(max-width:900px){.top nav .lang-drop{align-self:flex-start;margin:6px 0}.lang-menu{left:0;right:auto}}
+/* ---------- policy pages ---------- */
+.policy h1{margin-bottom:6px}
+.policy h2{font-size:20px;margin:28px 0 8px;color:#0b3d2e}
+.policy p{line-height:1.75;margin:0 0 10px}
+.policy-updated{color:#5d7267;font-size:14px;margin-bottom:20px}
+.policy-contact{margin-top:32px;padding-top:18px;border-top:1px solid var(--line)}
