@@ -271,3 +271,16 @@ section{margin:48px 0}
 .auth-foot a{font-weight:800;text-decoration:none}
 .auth-foot a:hover{text-decoration:underline}
 .auth-card .error{color:#b3124f;font-weight:700;margin:-6px 0 0}
+
+/* chosen package in order form */
+.chosen-package{background:linear-gradient(130deg,#0b3d2e,#0e5c42 55%,#0e7a4d);color:#eafff2;border-radius:22px;padding:20px 22px;box-shadow:0 16px 34px rgba(11,61,46,.28);position:relative;overflow:hidden}
+.chosen-package::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(184,230,46,.22);right:-55px;top:-75px}
+.chosen-label{font-weight:800;color:var(--lime);font-size:14px;letter-spacing:.02em}
+.chosen-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;position:relative;z-index:1}
+.chosen-main b{font-family:'Baloo Da 2',sans-serif;font-size:clamp(23px,3.4vw,31px);line-height:1.2}
+.chosen-mode{background:var(--lime);color:var(--forest);border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px}
+.chosen-main strong{margin-left:auto;font-family:'Baloo Da 2',sans-serif;font-size:clamp(24px,3.6vw,34px);color:#fff}
+.chosen-package p{margin:7px 0 0;color:#cdeeda;font-weight:600;position:relative;z-index:1}
+.price.chosen{outline:3px solid var(--lime2);outline-offset:3px}
+footer .fwh-link{margin-top:6px}
+@media(max-width:560px){.chosen-main strong{margin-left:0;width:100%}}

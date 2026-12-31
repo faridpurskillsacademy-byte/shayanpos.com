@@ -6,12 +6,12 @@ use Tests\TestCase;
 class ShayanPosTest extends TestCase {
     use RefreshDatabase;
     public function test_homepage_shows_pricing(): void {
-        $this->get('/')->assertOk()->assertSee('ShayanPOS')->assertSee('25,000');
+        $this->get('/')->assertOk()->assertSee('ShayanPOS')->assertSee('25,000')->assertSee('আপনার বাছাই করা প্যাকেজ')->assertSee('data-choose-package', false)->assertSee('faridpurwebhost.com', false);
     }
     public function test_lead_can_be_submitted(): void {
-        $this->post('/lead', ['name'=>'Test','phone'=>'01700000000','product'=>'pos'])
+        $this->post('/lead', ['name'=>'Test','phone'=>'01700000000','product'=>'pos_website','billing_model'=>'monthly'])
             ->assertRedirect();
-        $this->assertDatabaseHas('leads', ['phone'=>'01700000000']);
+        $this->assertDatabaseHas('leads', ['phone'=>'01700000000','product'=>'pos_website','billing_model'=>'monthly']);
     }
     public function test_admin_can_save_seo_and_tracking_settings(): void {
         $admin = User::factory()->create(['role' => 'admin']);

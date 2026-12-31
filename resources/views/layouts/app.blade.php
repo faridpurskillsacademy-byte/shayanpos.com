@@ -43,7 +43,8 @@
 <p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে।</p>
 <p><a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a> ·
 <a href="/privacy">প্রাইভেসি</a> · <a href="/terms">শর্তাবলি</a> · <a href="/refund">রিফান্ড</a></p>
-<p>© {{ date('Y') }} ShayanPOS.</p></footer>
+<p>© {{ date('Y') }} ShayanPOS.</p>
+<p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট: <a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></footer>
 <script>
 const burger=document.getElementById('burger'),nav=document.getElementById('mainnav');
 burger.addEventListener('click',()=>{const open=nav.classList.toggle('open');burger.setAttribute('aria-expanded',open);burger.textContent=open?'✕':'☰';});

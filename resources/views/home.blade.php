@@ -96,7 +96,7 @@ $features=[
 <li class="only-monthly" hidden>বার্ষিক একবারে পেমেন্টে ২ মাস ফ্রি</li>
 <li>অতিরিক্ত আউটলেট: ৳৫,০০০ এককালীন / ৳৫০০ মাসিক</li>
 <li>ডোমেইন ও হোস্টিং আলাদা খরচ</li></ul>
-<a class="btn {{ $key==='pos_website' ? 'lime' : '' }}" href="#order">অর্ডার করুন</a></div>@endforeach
+<a class="btn {{ $key==='pos_website' ? 'lime' : '' }}" href="#order" data-choose-package="{{ $key }}">এই প্যাকেজে অর্ডার করুন</a></div>@endforeach
 </div>
 <div class="bonus">
 <div class="card b1 reveal"><h3>🎁 বোনাস</h3><p>ফ্রি ইনস্টলেশন ও সেটআপ, ১ ঘণ্টা অনলাইন ট্রেনিং, প্রোডাক্ট আপলোড গাইড, বারকোড লেবেল সেটআপ সাহায্য।</p></div>
@@ -158,7 +158,7 @@ $shopTypes=[
 <div class="sec-head reveal"><span class="eyebrow">জিজ্ঞাসা</span>
 <h2>সাধারণ <span class="hl">প্রশ্নোত্তর</span></h2></div>
 <div class="reveal">
-<details><summary>ডোমেইন ও হোস্টিং কার নামে থাকবে?</summary><p>আপনার নিজের নামে। Faridpur Web Host থেকে বা নিজের পছন্দের জায়গা থেকে কিনতে পারবেন। মাসিক প্যাকেজে হোস্টিং Faridpur Web Host থেকে কেনা বাধ্যতামূলক, ডোমেইন নয়।</p></details>
+<details><summary>ডোমেইন ও হোস্টিং কার নামে থাকবে?</summary><p>আপনার নিজের নামে। <a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host</a> থেকে বা নিজের পছন্দের জায়গা থেকে কিনতে পারবেন। মাসিক প্যাকেজে হোস্টিং <a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host</a> থেকে কেনা বাধ্যতামূলক, ডোমেইন নয়।</p></details>
 <details><summary>ইন্টারনেট না থাকলে চলবে?</summary><p>লাইসেন্স যাচাইয়ের পর ১৪ দিন অফলাইনে চলার সুযোগ থাকে, যাতে দোকান না থামে।</p></details>
 <details><summary>প্রিন্টার ও বারকোড স্ক্যানার চলবে?</summary><p>সাধারণ থার্মাল প্রিন্টার ও USB বারকোড স্ক্যানার সাপোর্ট করে। কেনার আগে মডেল জানালে যাচাই করে দেব।</p></details>
 <details><summary>পেমেন্ট কীভাবে করব?</summary><p>bKash, Rocket, Nagad ও BRAC Bank-এর মাধ্যমে।</p></details>
@@ -169,13 +169,23 @@ $shopTypes=[
 <div class="sec-head"><span class="eyebrow">অর্ডার / যোগাযোগ</span>
 <h2>আজই <span class="hl">শুরু করুন</span></h2>
 <p>ফর্মটি পূরণ করুন, আমরা কল করে বিস্তারিত জানিয়ে দেব।</p></div>
-<form method="post" action="/lead" class="form two-col">@csrf
+<form method="post" action="/lead" class="form two-col" id="orderForm">@csrf
+<div class="chosen-package full" id="chosenPackage" aria-live="polite">
+<span class="chosen-label">✓ আপনার বাছাই করা প্যাকেজ</span>
+<div class="chosen-main"><b id="chosenName">ShayanPOS</b><span class="chosen-mode" id="chosenMode">এককালীন</span>
+<strong id="chosenPrice">৳25,000</strong></div>
+<p id="chosenDetail">৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · ১ মাস ফ্রি সাপোর্ট</p>
+</div>
 <label>আপনার নাম *<input name="name" required value="{{ old('name') }}"></label>
 <label>দোকানের নাম<input name="shop_name" value="{{ old('shop_name') }}"></label>
 <label>মোবাইল নম্বর *<input name="phone" required value="{{ old('phone') }}"></label>
 <label>ইমেইল<input type="email" name="email" value="{{ old('email') }}"></label>
-<label class="full">কোনটি চান? *<select name="product"><option value="pos">শুধু POS</option>
-<option value="pos_website">POS + ওয়েবসাইট</option></select></label>
+<label>প্যাকেজ বদলাতে চাইলে *<select name="product" id="productSelect">
+@foreach($products as $key=>$p)<option value="{{ $key }}" @selected(old('product')===$key)>{{ $p['name'] }} — {{ $p['tagline'] }}</option>@endforeach
+</select></label>
+<label>পেমেন্ট মডেল *<select name="billing_model" id="billingSelect">
+<option value="lifetime" @selected(old('billing_model')==='lifetime')>এককালীন</option>
+<option value="monthly" @selected(old('billing_model')==='monthly')>মাসিক</option></select></label>
 <label class="full">বার্তা<textarea name="message" rows="3">{{ old('message') }}</textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off">
 <button class="btn big full">পাঠান</button></form>
@@ -198,29 +208,38 @@ document.querySelectorAll('[data-carousel]').forEach(car=>{
  ['pointerdown','mouseenter'].forEach(e=>car.addEventListener(e,()=>clearInterval(timer)));
  car.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(auto,4200);});
 });
-document.querySelectorAll('.toggle').forEach(b=>b.onclick=()=>{
- const m=b.dataset.mode;
- 
-document.querySelectorAll('[data-carousel]').forEach(car=>{
- const track=car.querySelector('.car-track'),cards=[...track.children],dots=car.querySelector('.car-dots');
- cards.forEach((_,i)=>{const d=document.createElement('button');d.setAttribute('aria-label','স্লাইড '+(i+1));
-   d.onclick=()=>cards[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});dots.appendChild(d);});
- const step=()=>cards[0].offsetWidth+18;
- car.querySelector('[data-next]').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});
- car.querySelector('[data-prev]').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
- const sync=()=>{const i=Math.round(track.scrollLeft/step());
-   [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,cards.length-1)));};
- track.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});sync();
- let timer=setInterval(auto,4200);
- function auto(){if(track.scrollLeft+track.clientWidth>=track.scrollWidth-10)track.scrollTo({left:0,behavior:'smooth'});
-   else track.scrollBy({left:step(),behavior:'smooth'});}
- ['pointerdown','mouseenter'].forEach(e=>car.addEventListener(e,()=>clearInterval(timer)));
- car.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(auto,4200);});
-});
-document.querySelectorAll('.toggle').forEach(x=>x.classList.toggle('ghost',x!==b));
+const PACKAGES=@json($products);
+const productSelect=document.getElementById('productSelect');
+const billingSelect=document.getElementById('billingSelect');
+let pricingMode=billingSelect.value||'lifetime';
+const fmt=n=>'৳'+Number(n).toLocaleString('en-IN');
+function showChosen(){
+ const p=PACKAGES[productSelect.value],m=billingSelect.value;
+ document.getElementById('chosenName').textContent=p.name;
+ document.getElementById('chosenMode').textContent=m==='monthly'?'মাসিক':'এককালীন';
+ document.getElementById('chosenPrice').textContent=m==='monthly'?fmt(p.monthly_price)+'/মাস':fmt(p.lifetime_price);
+ document.getElementById('chosenDetail').textContent=m==='monthly'
+  ? 'ওয়ান-টাইম সেটআপ ফি '+fmt(p.setup_fee)+' · ন্যূনতম ৩ মাস · বার্ষিক পেমেন্টে ২ মাস ফ্রি'
+  : '৫০% অগ্রিম, ইনস্টলের পর বাকি ৫০% · ১ মাস ফ্রি সাপোর্ট, তারপর '+fmt(p.support_monthly)+'/মাস';
+ document.querySelectorAll('[data-choose-package]').forEach(a=>
+   a.closest('.price').classList.toggle('chosen',a.dataset.choosePackage===productSelect.value));
+}
+function setMode(m){
+ pricingMode=m;billingSelect.value=m;
+ document.querySelectorAll('.toggle').forEach(x=>x.classList.toggle('ghost',x.dataset.mode!==m));
  document.querySelectorAll('.amount').forEach(a=>a.textContent=a.dataset[m]);
  document.querySelectorAll('.only-lifetime').forEach(e=>e.hidden=m!=='lifetime');
  document.querySelectorAll('.only-monthly').forEach(e=>e.hidden=m!=='monthly');
-});
+ showChosen();
+}
+document.querySelectorAll('.toggle').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('[data-choose-package]').forEach(a=>a.addEventListener('click',()=>{
+ productSelect.value=a.dataset.choosePackage;setMode(pricingMode);
+}));
+productSelect.addEventListener('change',showChosen);
+billingSelect.addEventListener('change',()=>setMode(billingSelect.value));
+const q=new URLSearchParams(location.search);
+if(PACKAGES[q.get('package')])productSelect.value=q.get('package');
+setMode(['lifetime','monthly'].includes(q.get('mode'))?q.get('mode'):pricingMode);
 </script>
 @endsection
