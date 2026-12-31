@@ -19,7 +19,7 @@ class HomeController extends Controller {
             \Illuminate\Support\Facades\Schema::table('leads', fn ($t) => $t->string('address')->nullable());
         }
         Lead::create($data);
-        return back()->with('success', 'ধন্যবাদ! আমরা শীঘ্রই যোগাযোগ করব।')->withFragment('order');
+        return back()->with('lead_success', 'ধন্যবাদ! আপনার অর্ডারটি পেয়েছি। আমরা শীঘ্রই কল করে বিস্তারিত জানিয়ে দেব।')->withFragment('order');
     }
     public function sitemap() {
         $base = rtrim(SiteSettings::get('canonical_base') ?: url('/'), '/');
