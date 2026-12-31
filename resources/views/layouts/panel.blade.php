@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@yield('title','ShayanPOS ড্যাশবোর্ড')</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}"></head>
+<body>
+@php
+$user = auth()->user(); $isAdmin = $user->role === 'admin';
+$icons = [
+ 'dash' => 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+ 'clients' => 'M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+ 'key' => 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4',
+ 'invoice' => 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',
+ 'lead' => 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z',
+ 'ticket' => 'M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z',
+ 'home' => 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10',
+ 'logout' => 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+];
+$menu = $isAdmin ? [
+ ['/admin','ড্যাশবোর্ড','dash',null,'admin.dashboard'],
+ ['/admin/clients','ক্লায়েন্ট','clients',null,'admin.clients'],
+ ['/admin/licenses','লাইসেন্স','key',null,'admin.licenses'],
+ ['/admin/invoices','ইনভয়েস','invoice',\App\Models\Invoice::whereIn('status',['unpaid','partial'])->count(),'admin.invoices'],
+ ['/admin/leads','লিড','lead',\App\Models\Lead::where('status','new')->count(),'admin.leads'],
+] : [
+ ['/client','ড্যাশবোর্ড','dash',null,'client.dashboard'],
+ ['/client#invoices','আমার ইনভয়েস','invoice',null,null],
+ ['/client#support','সাপোর্ট টিকিট','ticket',null,null],
+];
+@endphp
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo"><b>Shayan<span>POS</span></b></a>
+<div class="userbox"><div class="avatar">{{ mb_substr($user->name,0,1) }}</div>
+<div><b>{{ $user->name }}</b><small><span class="dot"></span>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></div></div>
+<p class="nav-label">{{ $isAdmin ? 'ম্যানেজমেন্ট' : 'আমার প্যানেল' }}</p>
+<nav class="snav">
+@foreach($menu as [$url,$label,$icon,$count,$route])
+<a href="{{ $url }}" class="{{ $route && request()->routeIs($route) ? 'active' : '' }}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$icon] }}"/></svg>
+<span class="lbl">{{ $label }}</span>@if($count)<span class="count">{{ $count }}</span>@endif</a>
+@endforeach
+</nav>
+<div class="side-foot">
+<a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['home'] }}"/></svg><span>ওয়েবসাইট দেখুন</span></a>
+<form method="post" action="/logout">@csrf<button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons['logout'] }}"/></svg><span>লগআউট</span></button></form>
+</div>
+</aside>
+<div class="main">
+<header class="topbar">
+<button class="iconbtn" id="sideToggle" aria-label="মেনু">☰</button>
+<div><h2>@yield('heading','ড্যাশবোর্ড')</h2><span class="crumb">ShayanPOS · {{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট প্যানেল' }}</span></div>
+<div class="top-actions"><a class="btn small" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp সাপোর্ট</a></div>
+</header>
+<div class="content">
+@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif
+@yield('content')
+</div>
+</div>
+<script>
+const toggle=document.getElementById('sideToggle');
+toggle.addEventListener('click',()=>{
+  if(window.innerWidth<=900){document.body.classList.toggle('side-open');}
+  else{document.body.classList.toggle('collapsed');localStorage.setItem('sp-side',document.body.classList.contains('collapsed')?'1':'0');}
+});
+document.getElementById('overlay').addEventListener('click',()=>document.body.classList.remove('side-open'));
+document.querySelectorAll('.snav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('side-open')));
+if(localStorage.getItem('sp-side')==='1'&&window.innerWidth>900)document.body.classList.add('collapsed');
+</script>
+</body></html>

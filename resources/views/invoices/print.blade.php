@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ $invoice->number }} — ShayanPOS ইনভয়েস</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ee;font-family:'Hind Siliguri',sans-serif;color:#12241c}
+.bar{max-width:820px;margin:18px auto 0;padding:0 16px;display:flex;gap:10px;justify-content:flex-end}
+.bar button,.bar a{background:linear-gradient(120deg,#0e7a4d,#19b36b);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.bar a{background:#fff;color:#0b3d2e;border:2px solid #0b3d2e}
+.sheet{max-width:820px;margin:16px auto 40px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 22px 55px rgba(11,61,46,.16)}
+.head{background:linear-gradient(140deg,#082e22,#0e5c42);color:#fff;padding:34px 42px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:6px solid #b8e62e}
+.logo{font-family:'Baloo Da 2',sans-serif;font-size:34px;font-weight:800}.logo span{color:#b8e62e}
+.head p{margin:4px 0;color:#d9f5e4}.head .inv{text-align:right}.head .inv b{font-family:'Baloo Da 2',sans-serif;font-size:30px;color:#b8e62e}
+.body{padding:34px 42px}.cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.cols small{color:#5d7267;font-weight:800;letter-spacing:.1em}.cols h2{margin:6px 0 4px;font-family:'Baloo Da 2',sans-serif}
+.cols p{margin:2px 0;color:#40584b}.right{text-align:right}
+table{width:100%;border-collapse:collapse}th{background:#0b3d2e;color:#fff;text-align:left;padding:13px 16px}
+th:last-child,td:last-child{text-align:right}td{padding:15px 16px;border-bottom:1px solid #eef3e4}
+.totals{margin-left:auto;width:min(340px,100%);margin-top:18px}.totals div{display:flex;justify-content:space-between;padding:7px 4px;color:#40584b}
+.totals .grand{background:#0b3d2e;color:#fff;border-radius:14px;padding:14px 16px;font-weight:800;font-size:18px;margin-top:8px}
+.totals .grand span:last-child{color:#b8e62e}
+.pay{background:#fff8ec;border-top:6px solid #ffb020;border-radius:18px;padding:20px 24px;margin-top:30px}
+.pay b{color:#0b3d2e}.foot{padding:0 42px 32px;color:#5d7267}
+@media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;border-radius:0}}
+@media(max-width:640px){.head,.body,.foot{padding-left:22px;padding-right:22px}.right{text-align:left}}
+</style></head><body>
+<div class="bar"><a href="{{ $pdfUrl }}">PDF ডাউনলোড</a><button onclick="window.print()">প্রিন্ট করুন</button></div>
+<div class="sheet">
+<div class="head"><div><div class="logo">Shayan<span>POS</span></div>
+<p>দোকানের হিসাব, স্টক আর বিল — সব এক সফটওয়্যারে</p><p>{{ config('shayanpos.contact_email') }} · shayanpos.com</p></div>
+<div class="inv"><b>ইনভয়েস</b><p>{{ $invoice->number }}</p><p>স্ট্যাটাস: {{ $invoice->status }}</p></div></div>
+<div class="body">
+<div class="cols"><div><small>বিল যার নামে</small><h2>{{ $invoice->client->shop_name }}</h2>
+<p>{{ $invoice->client->owner_name }}</p><p>{{ $invoice->client->domain }}</p>
+<p>{{ $invoice->client->phone }} @if($invoice->client->email)· {{ $invoice->client->email }}@endif</p></div>
+<div class="right"><small>ইনভয়েস তারিখ</small><p><b>{{ $invoice->created_at->format('d M Y') }}</b></p>
+<small>পেমেন্টের শেষ তারিখ</small><p><b>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</b></p>
+<small>প্রোডাক্ট</small><p><b>{{ $invoice->client->product==='pos_website' ? 'POS + ওয়েবসাইট' : 'POS' }} · {{ $invoice->client->billing_model==='monthly' ? 'মাসিক' : 'এককালীন' }}</b></p></div></div>
+<table><tr><th>বিবরণ</th><th>পরিমাণ</th></tr>
+<tr><td><b>{{ $invoice->title }}</b><br><small>লাইসেন্স ডোমেইন: {{ $invoice->client->domain }}</small></td>
+<td>৳{{ number_format($invoice->subtotal) }}</td></tr></table>
+<div class="totals">
+<div><span>সাবটোটাল</span><span>৳{{ number_format($invoice->subtotal) }}</span></div>
+@if($invoice->discount_amount>0)<div><span>ডিসকাউন্ট{{ $invoice->discount_reason ? ' ('.$invoice->discount_reason.')' : '' }}</span><span>- ৳{{ number_format($invoice->discount_amount) }}</span></div>@endif
+<div class="grand"><span>মোট</span><span>৳{{ number_format($invoice->total) }}</span></div>
+@if($invoice->paidAmount()>0)<div><span>পরিশোধিত</span><span>৳{{ number_format($invoice->paidAmount()) }}</span></div>
+<div><span><b>বকেয়া</b></span><span><b>৳{{ number_format(max($invoice->total-$invoice->paidAmount(),0)) }}</b></span></div>@endif
+</div>
+<div class="pay"><b>পেমেন্ট পদ্ধতি</b>
+<p>bKash / Nagad: <b>01306-968286</b> · Rocket: <b>013069682865</b><br>
+BRAC Bank ট্রান্সফারও গ্রহণ করা হয় — অ্যাকাউন্ট তথ্যের জন্য যোগাযোগ করুন।<br>
+পেমেন্টের সময় ইনভয়েস নম্বর <b>{{ $invoice->number }}</b> উল্লেখ করুন।</p></div>
+</div>
+<div class="foot"><p><b>ShayanPOS বেছে নেওয়ার জন্য ধন্যবাদ।</b><br>
+সাপোর্ট: {{ config('shayanpos.contact_email') }} · WhatsApp: +{{ config('shayanpos.whatsapp') }}</p></div>
+</div></body></html>

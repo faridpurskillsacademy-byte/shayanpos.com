@@ -9,8 +9,10 @@
 <label>ডিসকাউন্টের কারণ<input name="discount_reason" placeholder="লঞ্চ অফার"></label>
 <label>শেষ তারিখ<input type="date" name="due_date"></label>
 <button class="btn">ইনভয়েস তৈরি করুন</button></form>
-<div class="tablewrap"><table><tr><th>নম্বর</th><th>ক্লায়েন্ট</th><th>শিরোনাম</th><th>মোট</th><th>ডিসকাউন্ট</th><th>স্ট্যাটাস</th><th>শেষ তারিখ</th></tr>
+<div class="tablewrap"><table><tr><th>নম্বর</th><th>ক্লায়েন্ট</th><th>শিরোনাম</th><th>মোট</th><th>ডিসকাউন্ট</th><th>স্ট্যাটাস</th><th>শেষ তারিখ</th><th>অ্যাকশন</th></tr>
 @forelse($invoices as $i)<tr><td>{{ $i->number }}</td><td>{{ $i->client->shop_name }}</td><td>{{ $i->title }}</td>
-<td>৳{{ number_format($i->total) }}</td><td>৳{{ number_format($i->discount_amount) }}</td><td>{{ $i->status }}</td>
-<td>{{ $i->due_date?->format('d M Y') ?? '—' }}</td></tr>
-@empty<tr><td colspan="7">কোনো ইনভয়েস নেই</td></tr>@endforelse</table></div>{{ $invoices->links() }}@endsection
+<td>৳{{ number_format($i->total) }}</td><td>৳{{ number_format($i->discount_amount) }}</td><td><span class="pill {{ $i->status }}">{{ $i->status }}</span></td>
+<td>{{ $i->due_date?->format('d M Y') ?? '—' }}</td>
+<td><div class="actions"><a class="btn small pdf" href="/admin/invoices/{{ $i->id }}/pdf">PDF</a>
+<a class="btn small ghost" href="/admin/invoices/{{ $i->id }}/print" target="_blank" rel="noopener">প্রিন্ট</a></div></td></tr>
+@empty<tr><td colspan="8">কোনো ইনভয়েস নেই</td></tr>@endforelse</table></div>{{ $invoices->links() }}@endsection

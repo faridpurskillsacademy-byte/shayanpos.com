@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Client, Invoice, Lead, License, SupportTicket};
-use Illuminate\Http\Request; use Illuminate\Support\Str;
+use Illuminate\Http\Request; use Illuminate\Support\Str; use App\Services\InvoicePdf;
 class AdminController extends Controller {
     public function dashboard() {
         return view('admin.dashboard', [
@@ -70,6 +70,17 @@ class AdminController extends Controller {
             'discount_amount'=>$discount,'total'=>$data['subtotal']-$discount,'status'=>'unpaid',
         ]);
         return back()->with('success','ইনভয়েস তৈরি হয়েছে।');
+    }
+    public function invoicePdf(Invoice $invoice, InvoicePdf $pdf) {
+        $invoice->load('client');
+        return response($pdf->render($invoice), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$invoice->number.'.pdf"',
+        ]);
+    }
+    public function invoicePrint(Invoice $invoice) {
+        $invoice->load('client');
+        return view('invoices.print', ['invoice' => $invoice, 'pdfUrl' => '/admin/invoices/'.$invoice->id.'/pdf']);
     }
     public function leads() { return view('admin.leads', ['leads' => Lead::latest()->paginate(25)]); }
 }

@@ -17,9 +17,13 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::post('/licenses', [AdminController::class,'storeLicense'])->name('licenses.store');
     Route::get('/invoices', [AdminController::class,'invoices'])->name('invoices');
     Route::post('/invoices', [AdminController::class,'storeInvoice'])->name('invoices.store');
+    Route::get('/invoices/{invoice}/pdf', [AdminController::class,'invoicePdf'])->name('invoices.pdf');
+    Route::get('/invoices/{invoice}/print', [AdminController::class,'invoicePrint'])->name('invoices.print');
     Route::get('/leads', [AdminController::class,'leads'])->name('leads');
 });
 Route::middleware(['auth','role:client'])->prefix('client')->name('client.')->group(function () {
     Route::get('/', [ClientController::class,'dashboard'])->name('dashboard');
     Route::post('/tickets', [ClientController::class,'storeTicket'])->name('tickets.store');
+    Route::get('/invoices/{invoice}/pdf', [ClientController::class,'invoicePdf'])->name('invoices.pdf');
+    Route::get('/invoices/{invoice}/print', [ClientController::class,'invoicePrint'])->name('invoices.print');
 });
