@@ -2,6 +2,10 @@
 use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController, TicketController};
 use Illuminate\Support\Facades\Route;
 
+Route::get('/lang/{locale}', function (string $locale) {
+    session(['locale' => $locale]);
+    return redirect()->back()->withCookie(cookie('locale', $locale, 60 * 24 * 365));
+})->whereIn('locale', ['bn', 'en'])->name('lang.switch');
 Route::get('/', [HomeController::class,'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class,'sitemap'])->name('sitemap');
 Route::post('/lead', [HomeController::class,'storeLead'])->middleware('throttle:10,1')->name('lead.store');

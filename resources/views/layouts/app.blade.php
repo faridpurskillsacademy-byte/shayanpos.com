@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 @php $seo = \App\Support\SiteSettings::all(); $canonical = rtrim($seo['canonical_base'],'/').(request()->path()==='/' ? '/' : '/'.request()->path()); @endphp
 <title>@yield('title', $seo['seo_title'])</title>
 <meta name="description" content="@yield('description', $seo['seo_description'])">
@@ -37,7 +37,7 @@
 @auth <a href="{{ auth()->user()->role==='admin' ? '/admin' : '/client' }}">ড্যাশবোর্ড</a>
 <form method="post" action="/logout" class="inline">@csrf<button>লগআউট</button></form>
 @else <a href="/login">লগইন</a>@endauth
-<a class="btn lime" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp</a></nav></header></div>
+@include('partials.lang-switcher')<a class="btn lime" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp</a></nav></header></div>
 <main>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer><div class="foot-grid">
 <div class="foot-col foot-brand"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
@@ -71,4 +71,5 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 });
 </script>
 @if($seo['custom_body_script']){!! $seo['custom_body_script'] !!}@endif
+@if(app()->getLocale()==='en')<script src="{{ asset('js/i18n.js') }}?v={{ config('shayanpos.version') }}"></script>@endif
 </body></html>
