@@ -1,6 +1,6 @@
 <?php
 namespace Tests\Feature;
-use App\Models\{Client, Invoice, Lead, License, SupportTicket, User};
+use App\Models\{Client, Invoice, Lead, License, Release, SupportTicket, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 class ShayanPosTest extends TestCase {
@@ -290,5 +290,77 @@ class ShayanPosTest extends TestCase {
             ->assertRedirect()->assertSessionHas('success');
         $this->assertSame(5, $reply->fresh()->rating);
         $this->actingAs($admin)->get('/admin/tickets/'.$ticket->id)->assertOk()->assertSee('ক্লায়েন্টের রেটিং: 5/৫');
+    }
+
+    public function test_admin_can_upload_og_image_and_it_is_served(): void {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->get('/og-image')->assertRedirect('/images/og-image.jpg');
+        $file = \Illuminate\Http\UploadedFile::fake()->image('share.jpg', 1600, 900);
+        $this->actingAs($admin)->post('/admin/settings', [
+            'seo_title' => 'T', 'seo_description' => 'D',
+            'canonical_base' => 'https://shayanpos.com', 'og_image_file' => $file,
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseHas('site_settings', ['key' => 'og_image_mime', 'value' => 'image/jpeg']);
+        // homepage og:image now points at the served uploaded image
+        $this->get('/')->assertOk()->assertSee('property="og:image" content="https://shayanpos.com/og-image?v=', false);
+        $this->get('/og-image')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        // remove resets to default
+        $this->actingAs($admin)->post('/admin/settings/og-image/remove')
+            ->assertRedirect()->assertSessionHas('success');
+        $this->get('/')->assertOk()
+            ->assertSee('property="og:image" content="https://shayanpos.com/images/og-image.jpg"', false);
+        $this->get('/og-image')->assertRedirect('/images/og-image.jpg');
+    }
+    public function test_admin_release_crud_and_update_check_api(): void {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->get('/admin/releases')->assertRedirect('/login');
+        $this->actingAs($admin)->post('/admin/releases', [
+            'version' => '1.2.0', 'product' => 'both', 'notes' => "নতুন রিপোর্ট\nবাগ ঠিক",
+            'download_url' => 'https://example.com/shayanpos-1.2.0.zip',
+            'file_size_mb' => '12.5', 'mandatory' => '1', 'released_at' => '2026-12-31',
+        ])->assertRedirect()->assertSessionHas('success');
+        $release = Release::firstOrFail();
+        $this->assertSame('shayanpos-1.2.0.zip', $release->file_name);
+        $this->assertTrue($release->mandatory);
+        $this->actingAs($admin)->get('/admin/releases')->assertOk()->assertSee('v1.2.0')->assertSee('বাধ্যতামূলক');
+        // same version+product rejected, edit + delete work
+        $this->actingAs($admin)->post('/admin/releases', ['version' => '1.2.0', 'product' => 'both'])
+            ->assertSessionHasErrors('version');
+        $this->actingAs($admin)->post('/admin/releases/'.$release->id, [
+            'version' => '1.2.1', 'product' => 'pos', 'notes' => 'fix',
+            'download_url' => 'https://example.com/shayanpos-1.2.1.zip',
+        ])->assertRedirect('/admin/releases');
+
+        $client = Client::create(['shop_name'=>'Demo Shop','owner_name'=>'Owner','phone'=>'01700000000',
+            'domain'=>'demo.example.com','product'=>'pos','billing_model'=>'lifetime','status'=>'active',
+            'installed_version'=>'1.0.0']);
+        [$license, $key] = License::issue(['client_id'=>$client->id,'domain'=>'demo.example.com',
+            'product'=>'pos','type'=>'lifetime','outlet_limit'=>1]);
+        // valid license: update available with download url
+        $this->getJson('/api/updates/check?product=pos&version=1.0.0&domain=demo.example.com&license_key='.$key)
+            ->assertOk()->assertJson(['update_available'=>true,'latest_version'=>'1.2.1',
+                'download_url'=>'https://example.com/shayanpos-1.2.1.zip']);
+        // already latest
+        $this->getJson('/api/updates/check?product=pos&version=1.2.1&domain=demo.example.com&license_key='.$key)
+            ->assertOk()->assertJson(['update_available'=>false,'download_url'=>null]);
+        // no license: info only, no download
+        $this->getJson('/api/updates/check?product=pos&version=1.0.0')
+            ->assertOk()->assertJson(['update_available'=>false,'license_required'=>true,'download_url'=>null]);
+        // bad license: 403
+        $this->getJson('/api/updates/check?product=pos&version=1.0.0&domain=demo.example.com&license_key=SHP-XXXX-XXXX-XXXX')
+            ->assertStatus(403)->assertJson(['update_available'=>false]);
+        // wrong domain: 403
+        $this->getJson('/api/updates/check?product=shop&version=1.0.0&domain=other.example.com&license_key='.$key)
+            ->assertStatus(403)->assertJson(['result'=>'domain_mismatch']);
+        // client panel notice (update check above recorded 1.2.1; reset)
+        $client->update(['installed_version' => '1.0.0']);
+        $clientUser = User::factory()->create(['role'=>'client']);
+        $client->update(['user_id' => $clientUser->id]);
+        $this->actingAs($clientUser)->get('/client')->assertOk()
+            ->assertSee('নতুন আপডেট এসেছে: v1.2.1');
+        // delete
+        $this->actingAs($admin)->post('/admin/releases/'.$release->id.'/delete')
+            ->assertRedirect('/admin/releases');
+        $this->assertSame(0, Release::count());
     }
 }

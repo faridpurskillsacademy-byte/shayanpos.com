@@ -61,6 +61,35 @@ POST https://shayanpos.com/api/license/verify
 সঠিক ডোমেইনে `valid: true`; অন্য ডোমেইনে 403 `domain_mismatch`।
 মাসিকে মেয়াদ শেষে ৭ দিন গ্রেস, তারপর read-only (ক্লায়েন্ট সিস্টেমে প্রয়োগ হবে)।
 
+## আপডেট বিতরণ (Central Updates)
+
+Admin → **আপডেট / রিলিজ** (`/admin/releases`): ভার্সন, প্রোডাক্ট
+(শুধু POS / POS+ওয়েবসাইট / দুটোই), changelog, zip ডাউনলোড URL,
+zip ফাইলের নাম/সাইজ, mandatory ফ্ল্যাগ ও রিলিজের তারিখ দিয়ে রিলিজ
+প্রকাশ/এডিট/মুছা যায়। zip ফাইল এই সার্ভারে রাখা হয় না (deploy-এ
+`public/uploads` মুছে যায়) — বাইরে হোস্ট করে সরাসরি লিংক দিতে হয়।
+
+ক্লায়েন্ট ইনস্টল থেকে আপডেট চেক:
+
+```http
+GET https://shayanpos.com/api/updates/check?product=pos&version=1.0.0&domain=shopname.com&license_key=SHP-XXXX-XXXX-XXXX
+```
+
+`product`: `pos` অথবা `shop`/`pos_website`। সঠিক লাইসেন্সে
+`update_available`, `latest_version`, `changelog`, `download_url`,
+`mandatory` পাওয়া যায়। লাইসেন্স কী ছাড়া শুধু সর্বশেষ ভার্সনের তথ্য
+(`update_available: false`, ডাউনলোড লিংক লুকানো); ভুল লাইসেন্সে 403।
+ক্লায়েন্ট প্যানেলেও নতুন ভার্সন থাকলে আপডেট নোটিস দেখায়।
+
+## OG শেয়ার ছবি আপলোড
+
+Admin → **SEO ও Tracking**: OG ছবি সরাসরি আপলোড করা যায়
+(JPG/PNG/WebP, সর্বোচ্চ ৫ MB, অটো ১২০০×৬৩০)। ছবি ডাটাবেজে থাকে
+(deploy-এ মুছবে না) এবং `/og-image` থেকে serve হয় — `og:image` ও
+`twitter:image` সেখানেই পয়েন্ট করে। আপলোড না থাকলে OG Image URL
+ফিল্ডের ছবি (ডিফল্ট `/images/og-image.jpg`) ব্যবহৃত হয়; "আপলোড করা
+ছবি মুছুন" বাটনে ডিফল্টে ফেরা যায়।
+
 ## SEO, Tracking ও পাসওয়ার্ড রিসেট
 
 - Admin → **SEO ও Tracking** (`/admin/settings`): SEO title/description/keywords,

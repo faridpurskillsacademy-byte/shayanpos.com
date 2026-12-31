@@ -531,6 +531,21 @@ var D={
 "সম্পাদনা":"Edit",
 "পরের ধাপ":"next step",
 "কেমন লাগলো":"How was it",
+/* og image upload + releases / updates (v0.7.0) */
+"আপডেট / রিলিজ":"Updates / Releases","আপডেট / রিলিজ — ShayanPOS":"Updates / Releases — ShayanPOS",
+"নতুন রিলিজ প্রকাশ করুন":"Publish a New Release","রিলিজ প্রকাশ করুন":"Publish Release",
+"প্রকাশিত রিলিজ":"Published Releases","রিলিজ এডিট":"Edit Release","সব রিলিজ":"All Releases",
+"ভার্সন":"Version","রিলিজের তারিখ":"Release Date","বাধ্যতামূলক":"Mandatory",
+"বাধ্যতামূলক আপডেট":"Mandatory update","বাধ্যতামূলক আপডেট (mandatory)":"Mandatory update",
+"দুটোই (POS + ওয়েবসাইট)":"Both (POS + Website)","শুধু POS":"POS only",
+"নতুন আপডেট এসেছে":"A new update is available","আপডেট ডাউনলোড করুন":"Download Update",
+"OG শেয়ার ছবি":"OG Share Image","ছবি আপলোড করুন":"Upload Image",
+"আপলোড করা ছবি চালু":"Uploaded image active","ডিফল্ট / URL ছবি চালু":"Default / URL image active",
+"অথবা OG Image URL":"Or OG Image URL",
+"আপলোড করা ছবি মুছুন (ডিফল্টে ফিরুন)":"Remove uploaded image (back to default)",
+"আপলোড করা OG ছবি মুছে ডিফল্ট ছবিতে ফিরে যাবেন?":"Remove the uploaded OG image and go back to the default?",
+"এখনো কোনো রিলিজ প্রকাশ হয়নি। উপরের ফর্ম থেকে প্রথম রিলিজ প্রকাশ করুন।":"No release published yet. Publish the first one from the form above.",
+"zip ডাউনলোড":"zip download","তারিখ":"Date","ডাউনলোড":"Download",
 "।":"."
 };
 var digits={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};

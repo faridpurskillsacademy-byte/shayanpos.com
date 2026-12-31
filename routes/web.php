@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController, TicketController};
+use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController, ReleaseController, TicketController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/lang/{locale}', function (string $locale) {
@@ -8,6 +8,7 @@ Route::get('/lang/{locale}', function (string $locale) {
 })->whereIn('locale', ['bn', 'en'])->name('lang.switch');
 Route::get('/', [HomeController::class,'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class,'sitemap'])->name('sitemap');
+Route::get('/og-image', [HomeController::class,'ogImage'])->name('og-image');
 Route::post('/lead', [HomeController::class,'storeLead'])->middleware('throttle:10,1')->name('lead.store');
 Route::get('/{slug}', [HomeController::class,'page'])->whereIn('slug',['privacy','terms','refund']);
 Route::get('/login', [AuthController::class,'showLogin'])->middleware('guest')->name('login');
@@ -62,6 +63,12 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/reports/export', [AdminController::class,'reportsExport'])->name('reports.export');
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
     Route::post('/settings', [AdminController::class,'updateSettings'])->name('settings.update');
+    Route::post('/settings/og-image/remove', [AdminController::class,'removeOgImage'])->name('settings.og-image.remove');
+    Route::get('/releases', [ReleaseController::class,'index'])->name('releases');
+    Route::post('/releases', [ReleaseController::class,'store'])->name('releases.store');
+    Route::get('/releases/{release}/edit', [ReleaseController::class,'edit'])->name('releases.edit');
+    Route::post('/releases/{release}', [ReleaseController::class,'update'])->name('releases.update');
+    Route::post('/releases/{release}/delete', [ReleaseController::class,'destroy'])->name('releases.destroy');
     Route::get('/profile', [ProfileController::class,'show'])->name('profile');
     Route::post('/profile', [ProfileController::class,'update'])->name('profile.update');
     Route::post('/profile/photo/remove', [ProfileController::class,'removePhoto'])->name('profile.photo.remove');

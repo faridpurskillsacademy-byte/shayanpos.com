@@ -4,7 +4,13 @@
 @if(!$client)<p>আপনার অ্যাকাউন্টের সাথে এখনো কোনো দোকান যুক্ত হয়নি। যোগাযোগ করুন: {{ config('shayanpos.contact_email') }}</p>
 @else<div class="card"><h3>{{ $client->shop_name }}</h3>
 <p>ডোমেইন: {{ $client->domain }} · প্রোডাক্ট: {{ $client->product==='pos'?'POS':'POS+ওয়েবসাইট' }} ·
-মডেল: {{ $client->billing_model==='lifetime'?'এককালীন':'মাসিক' }} · স্ট্যাটাস: {{ $client->status }}</p></div>
+মডেল: {{ $client->billing_model==='lifetime'?'এককালীন':'মাসিক' }} · স্ট্যাটাস: {{ $client->status }}@if($client->installed_version) · ভার্সন: v{{ $client->installed_version }}@endif</p></div>
+@if(!empty($update))<div class="alert update-notice">🚀 <b>নতুন আপডেট এসেছে: v{{ $update->version }}</b>
+@if($update->mandatory)<span class="pill mandatory">বাধ্যতামূলক আপডেট</span>@endif
+<br>আপনার সফটওয়্যার এখন v{{ $client->installed_version }} — সর্বশেষ ভার্সন v{{ $update->version }}@if($update->released_at) ({{ $update->released_at->format('d M Y') }})@endif।
+@if($update->notes)<br><span style="white-space:pre-line">{{ $update->notes }}</span>@endif
+@if($update->download_url)<br><a class="btn small" href="{{ $update->download_url }}" target="_blank" rel="noopener">⬇ আপডেট ডাউনলোড করুন{{ $update->file_name ? ' ('.$update->file_name.')' : '' }}</a>@endif
+<br><small>আপডেট নিতে সমস্যা হলে WhatsApp-এ জানান, আমরা করে দেব।</small></div>@endif
 <h2>লাইসেন্স</h2><div class="tablewrap"><table><tr><th>লাইসেন্স কী</th><th>ডোমেইন</th><th>আউটলেট</th><th>স্ট্যাটাস</th><th>মেয়াদ</th></tr>
 @forelse($licenses as $l)@php $plain = $l->plainKey(); @endphp<tr>
 <td>@if($plain)<code data-key="{{ $plain }}" style="font-weight:800">SHP-••••-••••-••••</code>

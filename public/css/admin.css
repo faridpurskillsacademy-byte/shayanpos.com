@@ -333,3 +333,23 @@ th,td{padding:11px 13px;font-size:14px}
 .bar-col b{font-size:9px}
 .bar-track{max-width:34px}
 }
+
+/* OG image upload (admin settings) */
+.og-upload{border:1.5px dashed #9ed07a;background:#f7fcf1;border-radius:16px;padding:16px}
+.og-upload>b{font-size:16px}
+.og-upload>small{display:block;color:var(--muted);font-weight:600;margin-bottom:12px}
+.og-preview-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.og-preview{width:300px;max-width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;border:1.5px solid #cfe8bd;box-shadow:0 8px 20px rgba(20,83,45,.14)}
+.og-preview-meta{display:grid;gap:10px;flex:1;min-width:240px;justify-items:start}
+.og-preview-meta small{color:var(--muted);font-weight:600}
+.og-file{display:grid;gap:6px;font-weight:700}
+.og-file small{color:var(--muted);font-weight:600}
+.og-url{display:grid;gap:6px;margin-top:14px;font-weight:700}
+.og-url small{color:var(--muted);font-weight:600}
+/* Releases / updates */
+.pill.mandatory{background:#ffd3d3;color:#7f1d1d}
+.lic-actions{display:flex;gap:7px;flex-wrap:wrap}
+.lic-actions form{margin:0}
+.alert.update-notice{background:linear-gradient(120deg,#e9fbe0,#d3f5c2);border-color:#84cc16}
+.alert.update-notice .btn{margin-top:10px}
+@media(max-width:640px){.og-preview{width:100%}}

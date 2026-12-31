@@ -354,7 +354,14 @@ class AdminController extends Controller {
         $name = $lead->name; $hadClient = (bool) $lead->client_id; $lead->delete();
         return redirect('/admin/leads')->with('success','লিড মুছে ফেলা হয়েছে: '.$name.($hadClient ? ' — ক্লায়েন্ট অ্যাকাউন্ট আগের মতোই আছে।' : ''));
     }
-    public function settings() { return view('admin.settings', ['settings' => SiteSettings::all()]); }
+    public function settings() {
+        $settings = SiteSettings::all();
+        return view('admin.settings', [
+            'settings' => $settings,
+            'ogHasCustom' => SiteSettings::hasCustomOgImage($settings),
+            'ogPreviewUrl' => SiteSettings::ogImageUrl($settings),
+        ]);
+    }
     public function updateSettings(Request $request) {
         $data = $request->validate([
             'seo_title' => 'required|string|max:180',
@@ -364,6 +371,7 @@ class AdminController extends Controller {
             'og_title' => 'nullable|string|max:180',
             'og_description' => 'nullable|string|max:320',
             'og_image' => 'nullable|url|max:500',
+            'og_image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'google_verification' => 'nullable|string|max:200',
             'bing_verification' => 'nullable|string|max:200',
             'ga4_id' => ['nullable','string','max:30','regex:/^G-[A-Z0-9-]+$/i'],
@@ -377,11 +385,72 @@ class AdminController extends Controller {
             'ga4_id.regex' => 'GA4 ID ঠিক ফরম্যাটে দিন, যেমন G-XXXXXXXXXX',
             'gtm_id.regex' => 'GTM ID ঠিক ফরম্যাটে দিন, যেমন GTM-XXXXXXX',
             'meta_pixel_id.regex' => 'Meta Pixel ID শুধু সংখ্যা হবে।',
+            'og_image_file.image' => 'OG ছবির ফাইল দিন (JPG, PNG বা WebP)।',
+            'og_image_file.mimes' => 'OG ছবি JPG, PNG বা WebP হতে হবে।',
+            'og_image_file.max' => 'OG ছবি সর্বোচ্চ ৫ MB হতে পারবে।',
         ]);
         $data['canonical_base'] = rtrim($data['canonical_base'], '/');
         $data['robots_index'] = $request->boolean('robots_index') ? '1' : '0';
+        unset($data['og_image_file']);
+        $ogUploaded = false;
+        if ($request->hasFile('og_image_file')) {
+            // Stored in DB as data URI (deploy wipes public/uploads);
+            // served publicly from /og-image for og:image meta.
+            [$dataUri, $mime, $width, $height] = $this->ogImageDataUri($request->file('og_image_file')->getRealPath());
+            $data['og_image_data'] = $dataUri;
+            $data['og_image_mime'] = $mime;
+            $data['og_image_width'] = (string) $width;
+            $data['og_image_height'] = (string) $height;
+            $data['og_image_updated_at'] = (string) now()->timestamp;
+            $ogUploaded = true;
+        }
         SiteSettings::save($data);
-        return back()->with('success', 'SEO ও Tracking সেটিংস সেভ হয়েছে। ওয়েবসাইটে সাথে সাথে চালু।');
+        return back()->with('success', 'SEO ও Tracking সেটিংস সেভ হয়েছে। ওয়েবসাইটে সাথে সাথে চালু।'
+            .($ogUploaded ? ' নতুন OG ছবি আপলোড হয়েছে — Facebook/WhatsApp শেয়ারে এই ছবিই দেখাবে।' : ''));
+    }
+
+    /** Remove uploaded OG image and reset to the default share image. */
+    public function removeOgImage() {
+        SiteSettings::save([
+            'og_image_data' => '', 'og_image_mime' => '',
+            'og_image_width' => '', 'og_image_height' => '',
+            'og_image_updated_at' => '',
+            'og_image' => SiteSettings::DEFAULT_OG_IMAGE,
+        ]);
+        return back()->with('success', 'আপলোড করা OG ছবি মুছে ডিফল্ট ছবিতে ফিরে গেছে ('.SiteSettings::DEFAULT_OG_IMAGE.')।');
+    }
+
+    /** Center-crop to 1200x630 JPEG (social share size). Returns [dataUri, mime, width, height]. */
+    private function ogImageDataUri(string $src): array {
+        $info = @getimagesize($src);
+        $mime = $info['mime'] ?? 'image/jpeg';
+        if (!extension_loaded('gd') || !$info) {
+            return ['data:'.$mime.';base64,'.base64_encode(file_get_contents($src)),
+                $mime, (int) ($info[0] ?? 1200), (int) ($info[1] ?? 630)];
+        }
+        $img = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($src),
+            IMAGETYPE_PNG => @imagecreatefrompng($src),
+            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($src) : false,
+            default => false,
+        };
+        if (!$img) {
+            return ['data:'.$mime.';base64,'.base64_encode(file_get_contents($src)),
+                $mime, (int) $info[0], (int) $info[1]];
+        }
+        $w = imagesx($img); $h = imagesy($img);
+        $targetRatio = 1200 / 630;
+        if ($w / $h > $targetRatio) { $cropW = (int) round($h * $targetRatio); $cropH = $h; }
+        else { $cropW = $w; $cropH = (int) round($w / $targetRatio); }
+        $out = imagecreatetruecolor(1200, 630);
+        $white = imagecolorallocate($out, 255, 255, 255);
+        imagefill($out, 0, 0, $white);
+        imagecopyresampled($out, $img, 0, 0, intdiv($w - $cropW, 2), intdiv($h - $cropH, 2), 1200, 630, $cropW, $cropH);
+        ob_start();
+        imagejpeg($out, null, 85);
+        $jpeg = ob_get_clean();
+        imagedestroy($img); imagedestroy($out);
+        return ['data:image/jpeg;base64,'.base64_encode($jpeg), 'image/jpeg', 1200, 630];
     }
 
     public function reports(Request $request) {

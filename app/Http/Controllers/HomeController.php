@@ -3,6 +3,30 @@ namespace App\Http\Controllers;
 use App\Models\Lead; use Illuminate\Http\Request; use App\Support\SiteSettings;
 class HomeController extends Controller {
     public function index() { return view('home', ['products' => config('shayanpos.products')]); }
+
+    /**
+     * Serves the admin-uploaded OG image (stored in DB as data URI,
+     * because git deploy wipes public/uploads). og:image points here
+     * when a custom image exists; otherwise falls back to the default.
+     */
+    public function ogImage(Request $request) {
+        $dataUri = SiteSettings::ogImageDataUri();
+        if (!$dataUri || !preg_match('#^data:([^;]+);base64,(.*)$#s', $dataUri, $m)) {
+            return redirect('/images/og-image.jpg');
+        }
+        $binary = base64_decode($m[2], true);
+        if ($binary === false) return redirect('/images/og-image.jpg');
+        $etag = '"'.sha1($binary).'"';
+        if ($request->header('If-None-Match') === $etag) {
+            return response('', 304, ['ETag' => $etag, 'Cache-Control' => 'public, max-age=86400']);
+        }
+        return response($binary, 200, [
+            'Content-Type' => $m[1],
+            'Content-Length' => strlen($binary),
+            'Cache-Control' => 'public, max-age=86400',
+            'ETag' => $etag,
+        ]);
+    }
     public function storeLead(Request $request) {
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'name' => 'required|string|max:100', 'shop_name' => 'nullable|string|max:150',

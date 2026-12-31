@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-@php $seo = \App\Support\SiteSettings::all(); $canonical = rtrim($seo['canonical_base'],'/').(request()->path()==='/' ? '/' : '/'.request()->path()); @endphp
+@php $seo = \App\Support\SiteSettings::all(); $canonical = rtrim($seo['canonical_base'],'/').(request()->path()==='/' ? '/' : '/'.request()->path()); $ogImage = \App\Support\SiteSettings::ogImageUrl($seo); $ogW = $seo['og_image_width'] ?: 1200; $ogH = $seo['og_image_height'] ?: 630; $ogType = $seo['og_image_mime'] ?: 'image/jpeg'; @endphp
 <title>@yield('title', $seo['seo_title'])</title>
 <meta name="description" content="@yield('description', $seo['seo_description'])">
 @if($seo['seo_keywords'])<meta name="keywords" content="{{ $seo['seo_keywords'] }}">@endif
@@ -10,11 +10,11 @@
 <meta property="og:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
 <meta property="og:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
 <meta property="og:url" content="{{ $canonical }}">
-@if($seo['og_image'])<meta property="og:image" content="{{ $seo['og_image'] }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="ShayanPOS — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে">@endif
+@if($ogImage)<meta property="og:image" content="{{ $ogImage }}"><meta property="og:image:width" content="{{ $ogW }}"><meta property="og:image:height" content="{{ $ogH }}"><meta property="og:image:type" content="{{ $ogType }}"><meta property="og:image:alt" content="ShayanPOS — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে">@endif
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seo['og_title'] ?: $seo['seo_title'] }}">
 <meta name="twitter:description" content="{{ $seo['og_description'] ?: $seo['seo_description'] }}">
-@if($seo['og_image'])<meta name="twitter:image" content="{{ $seo['og_image'] }}">@endif
+@if($ogImage)<meta name="twitter:image" content="{{ $ogImage }}">@endif
 @if($seo['google_verification'])<meta name="google-site-verification" content="{{ $seo['google_verification'] }}">@endif
 @if($seo['bing_verification'])<meta name="msvalidate.01" content="{{ $seo['bing_verification'] }}">@endif
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>'ShayanPOS','url'=>rtrim($seo['canonical_base'],'/'),'logo'=>rtrim($seo['canonical_base'],'/').'/images/logo.png','email'=>config('shayanpos.contact_email'),'description'=>$seo['seo_description']], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>

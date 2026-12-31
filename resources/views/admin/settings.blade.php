@@ -3,7 +3,7 @@
 @section('admin')
 <h1>SEO ও Tracking সেটিংস</h1>
 @if($errors->any())<div class="alert error"><b>সেভ হয়নি:</b><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<form method="post" action="/admin/settings" class="settings-form">@csrf
+<form method="post" action="/admin/settings" class="settings-form" enctype="multipart/form-data">@csrf
 
 <section class="card settings-card">
 <div class="settings-head"><span class="settings-ico seo">🔍</span><div>
@@ -18,8 +18,22 @@
 <input name="seo_keywords" maxlength="500" value="{{ old('seo_keywords', $settings['seo_keywords']) }}"></label>
 <label>Canonical Domain * <small>মূল ডোমেইন, শেষে / নয়</small>
 <input name="canonical_base" type="url" required placeholder="https://shayanpos.com" value="{{ old('canonical_base', $settings['canonical_base']) }}"></label>
-<label>OG Image URL <small>Facebook/WhatsApp শেয়ারে ছবি</small>
-<input name="og_image" type="url" placeholder="https://shayanpos.com/images/logo.png" value="{{ old('og_image', $settings['og_image']) }}"></label>
+<div class="wide og-upload">
+<b>OG শেয়ার ছবি</b> <small>Facebook/WhatsApp শেয়ারে যে ছবি দেখাবে (১২০০×৬৩০ সবচেয়ে ভালো)</small>
+<div class="og-preview-row">
+@if($ogPreviewUrl)<img class="og-preview" src="{{ $ogPreviewUrl }}" alt="OG শেয়ার ছবির প্রিভিউ">@endif
+<div class="og-preview-meta">
+@if($ogHasCustom)<span class="pill paid">আপলোড করা ছবি চালু</span>
+<small>ছবিটি ডাটাবেজে সেভ আছে — deploy হলেও মুছবে না। শেয়ারে এই ছবিই যাবে।</small>
+@else<span class="pill partial">ডিফল্ট / URL ছবি চালু</span>
+<small>নিজের ছবি আপলোড করলে সেটাই শেয়ারে যাবে।</small>@endif
+<label class="og-file">ছবি আপলোড করুন <small>JPG, PNG বা WebP, সর্বোচ্চ ৫ MB — সেভ করলেই ১২০০×৬৩০ করে নেওয়া হবে</small>
+<input type="file" name="og_image_file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+@if($ogHasCustom)<button type="submit" class="btn small danger" formaction="/admin/settings/og-image/remove" formnovalidate onclick="return confirm('আপলোড করা OG ছবি মুছে ডিফল্ট ছবিতে ফিরে যাবেন?')">🗑 আপলোড করা ছবি মুছুন (ডিফল্টে ফিরুন)</button>@endif
+</div></div>
+<label class="og-url">অথবা OG Image URL <small>আপলোড করা ছবি না থাকলে এই URL-এর ছবি শেয়ারে যাবে</small>
+<input name="og_image" type="url" placeholder="https://shayanpos.com/images/og-image.jpg" value="{{ old('og_image', $settings['og_image']) }}"></label>
+</div>
 <label>OG Title <small>শেয়ারে দেখানো টাইটেল</small>
 <input name="og_title" maxlength="180" value="{{ old('og_title', $settings['og_title']) }}"></label>
 <label>OG Description <small>শেয়ারে দেখানো বর্ণনা</small>
