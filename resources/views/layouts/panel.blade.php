@@ -26,12 +26,13 @@ $menu = $isAdmin ? [
  ['/admin/licenses','লাইসেন্স','key',null,'admin.licenses'],
  ['/admin/invoices','ইনভয়েস','invoice',\App\Models\Invoice::whereIn('status',['unpaid','partial'])->count(),'admin.invoices'],
  ['/admin/leads','লিড','lead',\App\Models\Lead::where('status','new')->count(),'admin.leads'],
+ ['/admin/tickets','টিকিট','ticket',\App\Models\SupportTicket::where('status','open')->count(),'admin.tickets'],
  ['/admin/reports','রিপোর্ট','report',null,'admin.reports'],
  ['/admin/settings','SEO ও Tracking','settings',null,'admin.settings'],
 ] : [
  ['/client','ড্যাশবোর্ড','dash',null,'client.dashboard'],
  ['/client#invoices','আমার ইনভয়েস','invoice',null,null],
- ['/client#support','সাপোর্ট টিকিট','ticket',null,null],
+ ['/client/tickets','সাপোর্ট টিকিট','ticket',null,'client.tickets'],
 ];
 @endphp
 <div class="overlay" id="overlay"></div>
@@ -42,7 +43,7 @@ $menu = $isAdmin ? [
 <p class="nav-label">{{ $isAdmin ? 'ম্যানেজমেন্ট' : 'আমার প্যানেল' }}</p>
 <nav class="snav">
 @foreach($menu as [$url,$label,$icon,$count,$route])
-<a href="{{ $url }}" class="{{ $route && request()->routeIs($route) ? 'active' : '' }}">
+<a href="{{ $url }}" class="{{ $route && (request()->routeIs($route) || request()->routeIs($route.'.*')) ? 'active' : '' }}">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$icon] }}"/></svg>
 <span class="lbl">{{ $label }}</span>@if($count)<span class="count">{{ $count }}</span>@endif</a>
 @endforeach

@@ -1,6 +1,6 @@
 <?php
 return [
-    'version' => '0.5.2',
+    'version' => '0.5.3',
     'contact_email' => env('SHAYANPOS_CONTACT_EMAIL', 'contact@shayanpos.com'),
     'whatsapp' => env('SHAYANPOS_WHATSAPP', '8801306968286'),
     'products' => [

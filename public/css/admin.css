@@ -194,3 +194,21 @@ body.collapsed .profile-btn{padding:8px 6px}
 .pay-form{display:grid;gap:10px;margin-top:11px;min-width:230px;background:#f7fcf3;border:1px solid #cfe8c9;border-radius:15px;padding:14px}
 @media(max-width:1100px){.bill-row{grid-template-columns:1fr 1fr}.bill-line{text-align:left}}
 @media(max-width:560px){.bill-row{grid-template-columns:1fr}.bill-builder{padding:15px}}
+
+/* Support tickets */
+.pill.ticket-open{background:#ffe3d3;color:#9a3d00}.pill.ticket-answered{background:#dbeafe;color:#1d4ed8}.pill.ticket-closed{background:#e5e7eb;color:#4b5563}
+.pill.prio-low{background:#eef6ee;color:#5b7263}.pill.prio-normal{background:#e2f5e9;color:var(--forest)}
+.pill.prio-high{background:#fff0bf;color:#7a5200}.pill.prio-urgent{background:#ffd3d3;color:#991b1b}
+.ticket-create{margin:0 0 22px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:6px 24px;box-shadow:0 12px 30px rgba(11,61,46,.07)}
+.ticket-create summary{cursor:pointer;font-weight:800;color:var(--forest);padding:16px 0}
+.ticket-create .form{box-shadow:none;border:0;padding:0 0 18px;margin:0}
+.ticket-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:22px}
+.ticket-meta small{display:block;color:var(--muted);font-weight:700;margin-bottom:5px}
+.ticket-thread{display:grid;gap:14px;margin-bottom:22px}
+.ticket-msg{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:#fff;box-shadow:0 10px 24px rgba(11,61,46,.06)}
+.ticket-msg.admin{background:#f2fbee;border-color:#cfe8c9;margin-left:min(90px,8%)}
+.ticket-msg.client{margin-right:min(90px,8%)}
+.ticket-msg-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.ticket-msg-head b{color:var(--forest)}.ticket-msg-head small{color:var(--muted);font-weight:700}
+.ticket-msg p{margin:0;white-space:pre-wrap;line-height:1.65}
+@media(max-width:640px){.ticket-msg.admin,.ticket-msg.client{margin:0}.ticket-create{padding:6px 16px}}

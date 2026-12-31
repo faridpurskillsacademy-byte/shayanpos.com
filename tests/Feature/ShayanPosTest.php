@@ -1,6 +1,6 @@
 <?php
 namespace Tests\Feature;
-use App\Models\{Client, Invoice, Lead, License, User};
+use App\Models\{Client, Invoice, Lead, License, SupportTicket, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 class ShayanPosTest extends TestCase {
@@ -111,5 +111,51 @@ class ShayanPosTest extends TestCase {
         $this->assertSame(5000 + 10*2000, collect($items)->sum(fn($i)=>$i['quantity']*$i['unit_price']));
         $life = \App\Support\Billing::defaultItems('pos','lifetime',3,2);
         $this->assertSame(25000 + 2*5000, collect($life)->sum(fn($i)=>$i['quantity']*$i['unit_price']));
+    }
+
+    public function test_ticket_flow_admin_and_client(): void {
+        $admin = User::factory()->create(['role'=>'admin']);
+        $clientUser = User::factory()->create(['role'=>'client','email'=>'shop@example.com']);
+        $other = User::factory()->create(['role'=>'client']);
+        $client = Client::create(['user_id'=>$clientUser->id,'shop_name'=>'Ticket Shop','owner_name'=>'Owner',
+            'email'=>'shop@example.com','phone'=>'01700000000','domain'=>'ticket.example.com',
+            'product'=>'pos','billing_model'=>'lifetime','status'=>'active']);
+        // client creates ticket
+        $this->actingAs($clientUser)->post('/client/tickets',
+            ['subject'=>'Printer problem','message'=>'Bill print hocche na','priority'=>'urgent','category'=>'technical'])
+            ->assertRedirect();
+        $ticket = SupportTicket::firstOrFail();
+        $this->assertSame('open', $ticket->status); $this->assertSame($client->id, $ticket->client_id);
+        // other client cannot see it
+        $this->actingAs($other)->get('/client/tickets/'.$ticket->id)->assertForbidden();
+        // admin menu/list/detail
+        $this->actingAs($admin)->get('/admin/tickets')->assertOk()
+            ->assertSee('সাপোর্ট টিকিট')->assertSee('Printer problem')->assertSee('/admin/tickets', false);
+        $this->actingAs($admin)->get('/admin/tickets/'.$ticket->id)->assertOk()->assertSee('Bill print hocche na');
+        // admin reply -> answered + reply row
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->actingAs($admin)->post('/admin/tickets/'.$ticket->id.'/reply',
+            ['message'=>'Driver reinstall korun'])->assertRedirect()->assertSessionHas('success');
+        $this->assertSame('answered', $ticket->fresh()->status);
+        $this->assertDatabaseHas('support_ticket_replies',
+            ['support_ticket_id'=>$ticket->id,'is_admin'=>1,'message'=>'Driver reinstall korun']);
+        // client reply -> back to open; client closes
+        $this->actingAs($clientUser)->get('/client/tickets')->assertOk()->assertSee('Printer problem');
+        $this->actingAs($clientUser)->post('/client/tickets/'.$ticket->id.'/reply',
+            ['message'=>'Thik hoyeche, dhonnobad'])->assertRedirect();
+        $this->assertSame('open', $ticket->fresh()->status);
+        $this->actingAs($clientUser)->post('/client/tickets/'.$ticket->id.'/status',
+            ['status'=>'closed'])->assertRedirect();
+        $this->assertSame('closed', $ticket->fresh()->status);
+        $this->assertNotNull($ticket->fresh()->closed_at);
+        // admin creates ticket on behalf + filter
+        $this->actingAs($admin)->post('/admin/tickets',
+            ['client_id'=>$client->id,'subject'=>'Training lagbe','message'=>'Staff training',
+             'priority'=>'normal','category'=>'training'])->assertRedirect();
+        $this->actingAs($admin)->get('/admin/tickets?status=open&category=training')
+            ->assertOk()->assertSee('Training lagbe');
+        $this->get('/admin/tickets')->assertOk(); // still admin session
+        auth()->logout();
+        $this->get('/admin/tickets')->assertRedirect('/login');
     }
 }

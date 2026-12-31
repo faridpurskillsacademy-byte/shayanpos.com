@@ -7,7 +7,8 @@ class ClientController extends Controller {
         $client = $this->client();
         return view('client.dashboard', ['client' => $client,
             'licenses' => $client?->licenses()->latest()->get() ?? collect(),
-            'invoices' => $client?->invoices()->latest()->get() ?? collect()]);
+            'invoices' => $client?->invoices()->latest()->get() ?? collect(),
+            'tickets' => SupportTicket::where(fn ($w) => $w->where('user_id', auth()->id())->when($client, fn ($x) => $x->orWhere('client_id', $client->id)))->latest('updated_at')->take(5)->get()]);
     }
     private function ownInvoice(Invoice $invoice): Invoice {
         abort_unless($this->client() && $invoice->client_id === $this->client()->id, 403);
@@ -23,10 +24,5 @@ class ClientController extends Controller {
     public function invoicePrint(Invoice $invoice) {
         return view('invoices.print', ['invoice' => $this->ownInvoice($invoice),
             'pdfUrl' => '/client/invoices/'.$invoice->id.'/pdf']);
-    }
-    public function storeTicket(Request $request) {
-        $data = $request->validate(['subject'=>'required|string|max:200','message'=>'required|string|max:5000']);
-        SupportTicket::create($data + ['client_id'=>$this->client()?->id,'user_id'=>auth()->id()]);
-        return back()->with('success','সাপোর্ট টিকিট পাঠানো হয়েছে।');
     }
 }

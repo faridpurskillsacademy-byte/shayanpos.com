@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController};
+use App\Http\Controllers\{AdminController, AuthController, ClientController, HomeController, ProfileController, TicketController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class,'index'])->name('home');
@@ -29,6 +29,11 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/leads/{lead}/convert', [AdminController::class,'leadConvertForm'])->name('leads.convert.form');
     Route::post('/leads/{lead}/convert', [AdminController::class,'convertLead'])->name('leads.convert');
     Route::post('/invoices/{invoice}/payments', [AdminController::class,'storePayment'])->name('invoices.payments.store');
+    Route::get('/tickets', [TicketController::class,'adminIndex'])->name('tickets');
+    Route::post('/tickets', [TicketController::class,'adminStore'])->name('tickets.store');
+    Route::get('/tickets/{ticket}', [TicketController::class,'adminShow'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [TicketController::class,'adminReply'])->name('tickets.reply');
+    Route::post('/tickets/{ticket}/status', [TicketController::class,'adminStatus'])->name('tickets.status');
     Route::get('/reports', [AdminController::class,'reports'])->name('reports');
     Route::get('/reports/export', [AdminController::class,'reportsExport'])->name('reports.export');
     Route::get('/settings', [AdminController::class,'settings'])->name('settings');
@@ -40,7 +45,11 @@ Route::middleware(['auth','role:admin'])->prefix('admin')->name('admin.')->group
 });
 Route::middleware(['auth','role:client'])->prefix('client')->name('client.')->group(function () {
     Route::get('/', [ClientController::class,'dashboard'])->name('dashboard');
-    Route::post('/tickets', [ClientController::class,'storeTicket'])->name('tickets.store');
+    Route::get('/tickets', [TicketController::class,'clientIndex'])->name('tickets');
+    Route::post('/tickets', [TicketController::class,'clientStore'])->name('tickets.store');
+    Route::get('/tickets/{ticket}', [TicketController::class,'clientShow'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [TicketController::class,'clientReply'])->name('tickets.reply');
+    Route::post('/tickets/{ticket}/status', [TicketController::class,'clientStatus'])->name('tickets.status');
     Route::get('/invoices/{invoice}/pdf', [ClientController::class,'invoicePdf'])->name('invoices.pdf');
     Route::get('/invoices/{invoice}/print', [ClientController::class,'invoicePrint'])->name('invoices.print');
     Route::get('/profile', [ProfileController::class,'show'])->name('profile');
