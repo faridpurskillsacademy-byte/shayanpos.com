@@ -353,3 +353,16 @@ th,td{padding:11px 13px;font-size:14px}
 .alert.update-notice{background:linear-gradient(120deg,#e9fbe0,#d3f5c2);border-color:#84cc16}
 .alert.update-notice .btn{margin-top:10px}
 @media(max-width:640px){.og-preview{width:100%}}
+
+/* Settings submenu (License under Settings) */
+.snav .nav-group-btn{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;cursor:pointer;color:#dff5e9;font:inherit;font-weight:700;padding:12px 14px;border-radius:15px;transition:.18s;text-align:left}
+.snav .nav-group-btn svg{width:21px;height:21px;flex:0 0 21px}
+.snav .nav-group-btn:hover{background:rgba(255,255,255,.11);color:#fff}
+.snav .nav-group-btn.active{color:#fff}
+.snav .nav-chev{margin-left:auto;width:16px!important;height:16px!important;transition:.18s}
+.snav .nav-group.open .nav-chev{transform:rotate(90deg)}
+.snav .nav-sub{display:none;gap:5px;margin:5px 0 2px 18px;padding-left:12px;border-left:1px solid rgba(255,255,255,.18)}
+.snav .nav-group.open .nav-sub{display:grid}
+.snav .nav-sub a{padding:10px 12px;font-size:14.5px}
+body.collapsed .snav .nav-group-btn span.lbl,body.collapsed .snav .nav-chev{display:none}
+body.collapsed .snav .nav-sub{margin-left:0;padding-left:0;border-left:0}
