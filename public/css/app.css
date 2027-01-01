@@ -208,7 +208,7 @@ footer .fwh-link a{color:var(--lime);font-weight:700}
 display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a9d8bc;font-size:14px}
 .foot-bottom p{margin:0}
 @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr;gap:30px}.foot-brand{grid-column:1/-1}}
-@media(max-width:540px){footer{padding:38px 24px 24px;text-align:center}.foot-grid{grid-template-columns:1fr;gap:26px}footer ul{justify-items:center}.foot-bottom{flex-direction:column;align-items:center;text-align:center}}
+@media(max-width:540px){footer{padding:38px 24px 24px;text-align:left}.foot-grid{grid-template-columns:1fr;gap:26px}footer ul{justify-items:start}.foot-bottom{flex-direction:column;align-items:flex-start;text-align:left}}
 /* ---------- responsive ---------- */
 @media(max-width:960px){
 .hero{grid-template-columns:1fr;gap:38px;padding-top:26px}
