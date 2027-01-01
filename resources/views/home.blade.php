@@ -59,6 +59,7 @@ $featureTabs=[
  ]],
  ['ওয়েবসাইট ও টিম',[
   ['অনলাইন ওয়েবসাইট ও COD অর্ডার','ওয়েবসাইটের অর্ডার সরাসরি POS স্টকে।','M3 12a9 9 0 109-9M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18'],
+  ['১০টি ওয়েবসাইট থিম','অ্যাডমিন থেকে এক ক্লিকে থিম বদলান, প্রিভিউ দেখে তারপর চালু করুন।','M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 18l9 5 9-5'],
   ['কুপন ও অফার','কুপন কোডে ছাড় দিন, অফারে বিক্রি বাড়ান।','M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2a3 3 0 000 6v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a3 3 0 000-6zM13 5v2M13 11v2M13 17v2'],
   ['SMS নোটিফিকেশন','অর্ডার আর বাকির খবর SMS-এ কাস্টমারের মোবাইলে।','M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
   ['মাল্টি-ইউজার ও পারমিশন','ক্যাশিয়ার, ম্যানেজার — যার যা অধিকার।','M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3zM9 12l2 2 4-4'],
@@ -72,7 +73,7 @@ $featureTabs=[
 </div>
 @foreach($featureTabs as $t=>[$tabName,$items])
 <div class="feat-panel" role="tabpanel" id="feat-panel-{{ $t }}" aria-labelledby="feat-tab-{{ $t }}" data-feat-panel="{{ $t }}" @if($t!==0) hidden @endif>
-<div class="grid feat-grid">
+<div class="grid feat-grid{{ count($items)>4 ? ' feat-grid-5' : '' }}">
 @foreach($items as $i=>[$title,$desc,$path])
 <div class="card feat"><div class="icon c{{ $i+1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}"/></svg></div>
 <h3>{{ $title }}</h3><p>{{ $desc }}</p></div>

@@ -44,6 +44,7 @@ var D={
 "স্টকের মূল্য হিসাব":"Stock Valuation","গুদামে কত টাকার মাল আছে, রিপোর্টে পরিষ্কার।":"See exactly how much stock value sits in your store.",
 "সাপ্লায়ার ও খরচ":"Suppliers & Expenses","সাপ্লায়ারের পাওনা আর দোকানের খরচ এক জায়গায়।":"Supplier dues and shop expenses in one place.",
 "ড্যাশবোর্ডে আজকের চিত্র":"Today at a Glance","আজকের বিক্রি, বিল আর বাকি খুললেই সামনে।":"Today's sales, bills and dues right when you open it.",
+"১০টি ওয়েবসাইট থিম":"10 Website Themes","অ্যাডমিন থেকে এক ক্লিকে থিম বদলান, প্রিভিউ দেখে তারপর চালু করুন।":"Change your shop theme in one click from admin — preview first, then activate.",
 "কুপন ও অফার":"Coupons & Offers","কুপন কোডে ছাড় দিন, অফারে বিক্রি বাড়ান।":"Give discounts with coupon codes and grow sales with offers.",
 "SMS নোটিফিকেশন":"SMS Notifications","অর্ডার আর বাকির খবর SMS-এ কাস্টমারের মোবাইলে।":"Order and due updates by SMS to your customer's phone.",
 "লাইভ ডেমো":"Live Demo","দুটি ডেমো,":"Two demos,","নিজে চালিয়ে দেখুন":"try them yourself",
