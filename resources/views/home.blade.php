@@ -37,24 +37,56 @@
 <div class="sec-head reveal"><span class="eyebrow">ফিচার</span>
 <h2>এক প্ল্যাটফর্মে <span class="hl">সব মডিউল</span></h2>
 <p>বিল থেকে স্টক, বাকি থেকে রিপোর্ট — দোকানের প্রতিদিনের কাজ এক জায়গায়।</p></div>
-<div class="grid">
 @php
-$features=[
- ['POS বিলিং ও বারকোড','স্ক্যান করে মুহূর্তে বিল, থার্মাল প্রিন্টার সাপোর্ট।','M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M14 8v8M17 8v8'],
- ['স্টক ও আউটলেট অনুযায়ী স্টক','কোন আউটলেটে কত মাল, এক নজরে দেখুন।','M12 3l8 4v10l-8 4-8-4V7l8-4zM4 7l8 4 8-4M12 11v10'],
- ['বাকি ও কাস্টমার হিসাব','কার কাছে কত বাকি, খাতা ছাড়াই হিসাব।','M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'],
- ['আউটলেট ও স্টক ট্রান্সফার','এক আউটলেট থেকে আরেকটিতে মাল পাঠান সহজে।','M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13'],
- ['বিক্রি ও লাভের রিপোর্ট','দিন, মাস, পণ্য অনুযায়ী বিক্রি ও লাভ।','M4 20V10M10 20V4M16 20v-7M22 20H2'],
- ['বারকোড লেবেল প্রিন্ট','পণ্যের লেবেল নিজেই প্রিন্ট করুন।','M6 3h12v18H6zM9 7v6M12 7v6M15 7v6M9 17h6'],
- ['মাল্টি-ইউজার ও পারমিশন','ক্যাশিয়ার, ম্যানেজার — যার যা অধিকার।','M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3zM9 12l2 2 4-4'],
- ['অনলাইন ওয়েবসাইট ও COD অর্ডার','ওয়েবসাইটের অর্ডার সরাসরি POS স্টকে।','M3 12a9 9 0 109-9M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18'],
+$featureTabs=[
+ ['বিলিং ও POS',[
+  ['POS বিলিং ও বারকোড','স্ক্যান করে মুহূর্তে বিল, থার্মাল প্রিন্টার সাপোর্ট।','M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M14 8v8M17 8v8'],
+  ['হোল্ড বিল ও শিফট','বিল হোল্ড রেখে পরে শেষ করুন, শিফট অনুযায়ী ক্যাশ মিলান।','M10 5v14M14 5v14M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z'],
+  ['ডিসকাউন্ট ও ভ্যাট','ফিক্সড বা পার্সেন্ট ডিসকাউন্ট, ভ্যাটসহ মোট হিসাব অটো।','M19 5L5 19M6.5 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17.5 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
+  ['বারকোড লেবেল প্রিন্ট','পণ্যের লেবেল নিজেই প্রিন্ট করুন।','M6 3h12v18H6zM9 7v6M12 7v6M15 7v6M9 17h6'],
+ ]],
+ ['স্টক ও আউটলেট',[
+  ['স্টক ও আউটলেট অনুযায়ী স্টক','কোন আউটলেটে কত মাল, এক নজরে দেখুন।','M12 3l8 4v10l-8 4-8-4V7l8-4zM4 7l8 4 8-4M12 11v10'],
+  ['আউটলেট ও স্টক ট্রান্সফার','এক আউটলেট থেকে আরেকটিতে মাল পাঠান সহজে।','M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13'],
+  ['কম স্টকের সতর্কতা','মাল শেষ হওয়ার আগেই জানুন, অর্ডার মিস হবে না।','M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0'],
+  ['স্টকের মূল্য হিসাব','গুদামে কত টাকার মাল আছে, রিপোর্টে পরিষ্কার।','M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 2.9 10 7.4 0 2.2-2.2 3.8-5 3.8-2.5 0-4.4-.9-5.2-2.2'],
+ ]],
+ ['হিসাব ও রিপোর্ট',[
+  ['বাকি ও কাস্টমার হিসাব','কার কাছে কত বাকি, খাতা ছাড়াই হিসাব।','M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'],
+  ['বিক্রি ও লাভের রিপোর্ট','দিন, মাস, পণ্য অনুযায়ী বিক্রি ও লাভ।','M4 20V10M10 20V4M16 20v-7M22 20H2'],
+  ['সাপ্লায়ার ও খরচ','সাপ্লায়ারের পাওনা আর দোকানের খরচ এক জায়গায়।','M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 100-4 2 2 0 000 4zM17 20a2 2 0 100-4 2 2 0 000 4z'],
+  ['ড্যাশবোর্ডে আজকের চিত্র','আজকের বিক্রি, বিল আর বাকি খুললেই সামনে।','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],
+ ]],
+ ['ওয়েবসাইট ও টিম',[
+  ['অনলাইন ওয়েবসাইট ও COD অর্ডার','ওয়েবসাইটের অর্ডার সরাসরি POS স্টকে।','M3 12a9 9 0 109-9M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18'],
+  ['কুপন ও অফার','কুপন কোডে ছাড় দিন, অফারে বিক্রি বাড়ান।','M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2a3 3 0 000 6v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a3 3 0 000-6zM13 5v2M13 11v2M13 17v2'],
+  ['SMS নোটিফিকেশন','অর্ডার আর বাকির খবর SMS-এ কাস্টমারের মোবাইলে।','M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
+  ['মাল্টি-ইউজার ও পারমিশন','ক্যাশিয়ার, ম্যানেজার — যার যা অধিকার।','M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3zM9 12l2 2 4-4'],
+ ]],
 ];
 @endphp
-@foreach($features as $i=>[$title,$desc,$path])
-<div class="card feat reveal"><div class="icon c{{ $i+1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}"/></svg></div>
+<div class="feat-tabs reveal" role="tablist" aria-label="ফিচার">
+@foreach($featureTabs as $t=>[$tabName,$items])
+<button type="button" class="feat-tab{{ $t===0 ? ' active' : '' }}" role="tab" id="feat-tab-{{ $t }}" aria-controls="feat-panel-{{ $t }}" aria-selected="{{ $t===0 ? 'true' : 'false' }}" tabindex="{{ $t===0 ? '0' : '-1' }}" data-feat-tab="{{ $t }}">{{ $tabName }}</button>
+@endforeach
+</div>
+@foreach($featureTabs as $t=>[$tabName,$items])
+<div class="feat-panel" role="tabpanel" id="feat-panel-{{ $t }}" aria-labelledby="feat-tab-{{ $t }}" data-feat-panel="{{ $t }}" @if($t!==0) hidden @endif>
+<div class="grid feat-grid">
+@foreach($items as $i=>[$title,$desc,$path])
+<div class="card feat"><div class="icon c{{ $i+1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}"/></svg></div>
 <h3>{{ $title }}</h3><p>{{ $desc }}</p></div>
 @endforeach
-</div></section>
+</div></div>
+@endforeach
+</section>
+<script>
+(function(){var tabs=[].slice.call(document.querySelectorAll('[data-feat-tab]'));if(!tabs.length)return;
+function show(i,focus){tabs.forEach(function(tab,j){var on=i===j;tab.classList.toggle('active',on);tab.setAttribute('aria-selected',on?'true':'false');tab.tabIndex=on?0:-1;
+var panel=document.querySelector('[data-feat-panel="'+j+'"]');if(panel)panel.hidden=!on;});if(focus)tabs[i].focus();}
+tabs.forEach(function(tab,i){tab.addEventListener('click',function(){show(i,false);});
+tab.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;if(n!==null){e.preventDefault();show(n,true);}});});})();
+</script>
 
 <section id="clients">
 <div class="sec-head reveal"><span class="eyebrow">সব ধরনের দোকান</span>

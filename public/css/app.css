@@ -323,3 +323,19 @@ footer .fwh-link{margin-top:6px}
 .policy p{line-height:1.75;margin:0 0 10px}
 .policy-updated{color:#5d7267;font-size:14px;margin-bottom:20px}
 .policy-contact{margin-top:32px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* ---------- feature tabs ---------- */
+.feat-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);
+border-radius:999px;padding:6px;box-shadow:0 8px 20px rgba(11,61,46,.08);width:fit-content;max-width:100%;margin:0 auto 26px}
+.feat-tab{font:inherit;font-weight:800;font-size:16px;color:var(--forest);background:transparent;border:0;border-radius:999px;
+padding:11px 24px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
+.feat-tab:hover{background:#eefaf0}
+.feat-tab.active{background:linear-gradient(120deg,var(--forest),#0e7a4d);color:#fff;box-shadow:0 8px 18px rgba(11,61,46,.28)}
+.feat-tab:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.feat-panel[hidden]{display:none}
+.feat-grid{grid-template-columns:repeat(4,1fr)}
+.feat-grid .feat{height:100%}
+@media(max-width:1024px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.feat-tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;scrollbar-width:none}
+.feat-tabs::-webkit-scrollbar{display:none}.feat-tab{padding:10px 18px;font-size:15px}
+.feat-grid{grid-template-columns:1fr}}
