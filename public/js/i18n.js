@@ -9,7 +9,7 @@ var D={
 "হোস্টিং ও ডোমেইন সাপোর্ট:":"Hosting & domain support:","WhatsApp-এ কথা বলুন":"Chat on WhatsApp","POS ডেমো দেখুন":"View POS Demo",
 "POS + ওয়েবসাইট ডেমো":"POS + Website Demo","মেনু":"Menu","ওয়েবসাইট দেখুন":"View Website","আমার প্রোফাইল":"My Profile",
 "পাসওয়ার্ড বদলান":"Change Password","সুপার অ্যাডমিন":"Super Admin","ক্লায়েন্ট প্যানেল":"Client Panel","ক্লায়েন্ট":"Clients",
-"ম্যানেজমেন্ট":"Management","আমার প্যানেল":"My Panel","লাইসেন্স":"Licenses","ইনভয়েস":"Invoices","লিড":"Leads","টিকিট":"Tickets",
+"ম্যানেজমেন্ট":"Management","আমার প্যানেল":"My Panel","লাইসেন্স":"Licenses","সেটিংস":"Settings","ইনভয়েস":"Invoices","লিড":"Leads","টিকিট":"Tickets",
 "রিপোর্ট":"Reports","SEO ও Tracking":"SEO & Tracking","আমার ইনভয়েস":"My Invoices","সাপোর্ট টিকিট":"Support Tickets",
 "WhatsApp সাপোর্ট":"WhatsApp Support","ShayanPOS ড্যাশবোর্ড":"ShayanPOS Dashboard",
 /* hero / home */
