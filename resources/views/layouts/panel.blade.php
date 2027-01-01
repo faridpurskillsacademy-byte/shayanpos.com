@@ -24,13 +24,15 @@ $icons = [
 $menu = $isAdmin ? [
  ['/admin','ড্যাশবোর্ড','dash',null,'admin.dashboard'],
  ['/admin/clients','ক্লায়েন্ট','clients',null,'admin.clients'],
- ['/admin/licenses','লাইসেন্স','key',null,'admin.licenses'],
  ['/admin/invoices','ইনভয়েস','invoice',\App\Models\Invoice::whereIn('status',['unpaid','partial'])->count(),'admin.invoices'],
  ['/admin/leads','লিড','lead',\App\Models\Lead::where('status','new')->count(),'admin.leads'],
  ['/admin/tickets','টিকিট','ticket',\App\Models\SupportTicket::where('status','open')->count(),'admin.tickets'],
  ['/admin/reports','রিপোর্ট','report',null,'admin.reports'],
  ['/admin/releases','আপডেট / রিলিজ','update',null,'admin.releases'],
- ['/admin/settings','SEO ও Tracking','settings',null,'admin.settings'],
+ ['#','সেটিংস','settings',null,null,[
+   ['/admin/licenses','লাইসেন্স','key',null,'admin.licenses'],
+   ['/admin/settings','SEO ও Tracking','settings',null,'admin.settings'],
+ ]],
 ] : [
  ['/client','ড্যাশবোর্ড','dash',null,'client.dashboard'],
  ['/client#invoices','আমার ইনভয়েস','invoice',null,null],
@@ -44,10 +46,29 @@ $menu = $isAdmin ? [
 <div class="user-meta"><b>{{ $user->name }}</b><small><span class="dot"></span>{{ $isAdmin ? 'সুপার অ্যাডমিন' : 'ক্লায়েন্ট' }}</small></div></div>
 <p class="nav-label">{{ $isAdmin ? 'ম্যানেজমেন্ট' : 'আমার প্যানেল' }}</p>
 <nav class="snav">
-@foreach($menu as [$url,$label,$icon,$count,$route])
+@foreach($menu as $item)
+@php [$url,$label,$icon,$count,$route] = $item; $children = $item[5] ?? null;
+$childActive = $children && collect($children)->contains(fn($ch) => $ch[4] && (request()->routeIs($ch[4]) || request()->routeIs($ch[4].'.*'))); @endphp
+@if($children)
+<div class="nav-group {{ $childActive ? 'open' : '' }}">
+<button type="button" class="nav-group-btn {{ $childActive ? 'active' : '' }}" aria-expanded="{{ $childActive ? 'true' : 'false' }}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$icon] }}"/></svg>
+<span class="lbl">{{ $label }}</span>
+<svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+<div class="nav-sub">
+@foreach($children as [$curl,$clabel,$cicon,$ccount,$croute])
+<a href="{{ $curl }}" class="{{ $croute && (request()->routeIs($croute) || request()->routeIs($croute.'.*')) ? 'active' : '' }}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$cicon] }}"/></svg>
+<span class="lbl">{{ $clabel }}</span></a>
+@endforeach
+</div>
+</div>
+@else
 <a href="{{ $url }}" class="{{ $route && (request()->routeIs($route) || request()->routeIs($route.'.*')) ? 'active' : '' }}">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icons[$icon] }}"/></svg>
 <span class="lbl">{{ $label }}</span>@if($count)<span class="count">{{ $count }}</span>@endif</a>
+@endif
 @endforeach
 </nav>
 <div class="side-foot">
@@ -86,6 +107,7 @@ toggle.addEventListener('click',()=>{
 });
 document.getElementById('overlay').addEventListener('click',()=>document.body.classList.remove('side-open'));
 document.querySelectorAll('.snav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('side-open')));
+document.querySelectorAll('.nav-group-btn').forEach(b=>b.addEventListener('click',()=>{const g=b.parentElement;g.classList.toggle('open');b.setAttribute('aria-expanded',g.classList.contains('open'));}));
 if(localStorage.getItem('sp-side')==='1'&&window.innerWidth>900)document.body.classList.add('collapsed');
 const pBtn=document.getElementById('profileBtn'),pDrop=document.getElementById('profileDrop');
 pBtn.addEventListener('click',e=>{e.stopPropagation();const open=pDrop.hidden;pDrop.hidden=!open;pBtn.setAttribute('aria-expanded',open);document.getElementById('profileMenu').classList.toggle('open',open);});
