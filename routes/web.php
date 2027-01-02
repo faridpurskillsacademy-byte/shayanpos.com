@@ -10,6 +10,8 @@ Route::get('/', [HomeController::class,'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class,'sitemap'])->name('sitemap');
 Route::get('/og-image', [HomeController::class,'ogImage'])->name('og-image');
 Route::post('/lead', [HomeController::class,'storeLead'])->middleware('throttle:10,1')->name('lead.store');
+Route::get('/contact', [HomeController::class,'contact'])->name('contact');
+Route::get('/team', [HomeController::class,'team'])->name('team');
 Route::get('/{slug}', [HomeController::class,'page'])->whereIn('slug',['privacy','terms','refund']);
 Route::get('/login', [AuthController::class,'showLogin'])->middleware('guest')->name('login');
 Route::post('/login', [AuthController::class,'login'])->middleware(['guest','throttle:10,1']);
