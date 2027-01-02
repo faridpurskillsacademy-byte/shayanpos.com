@@ -4,9 +4,11 @@
 @section('content')
 @php($en = app()->getLocale() === 'en')
 <section class="page-wrap">
+<div class="team-head">
 <p class="eyebrow">{{ $en ? 'Our Team' : 'আমাদের টিম' }}</p>
 <h1>{{ $en ? 'The people behind ShayanPOS' : 'ShayanPOS-এর পেছনের মানুষগুলো' }}</h1>
 <p class="page-lead">{{ $en ? 'A small, focused team from Faridpur building POS and online-shop software for Bangladeshi businesses — development, design, SEO, video and marketing, all in-house.' : 'ফরিদপুরের ছোট্ট কিন্তু মনোযোগী একটি টিম — বাংলাদেশি ব্যবসার জন্য POS ও অনলাইন শপ সফটওয়্যার বানাচ্ছি। ডেভেলপমেন্ট, ডিজাইন, SEO, ভিডিও ও মার্কেটিং — সবই নিজেদের টিমে।' }}</p>
+</div>
 <div class="team-grid">
 <div class="team-card"><span class="team-avatar">MR</span><strong>Md. Rabby Islam</strong><span>{{ $en ? 'Founder & Team Lead' : 'প্রতিষ্ঠাতা ও টিম লিড' }}</span></div>
 <div class="team-card"><span class="team-avatar">JI</span><strong>Johorul Islam</strong><span>{{ $en ? 'Web Developer' : 'ওয়েব ডেভেলপার' }}</span></div>

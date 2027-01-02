@@ -377,6 +377,7 @@ padding:11px 24px;cursor:pointer;white-space:nowrap;transition:background .2s,co
 .contact-ico{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;color:#fff;font-size:20px;font-weight:800;margin-bottom:8px}
 .contact-ico.whatsapp{background:#25d366}.contact-ico.mail{background:linear-gradient(135deg,#38bdf8,#2563eb)}
 .contact-ico.facebook{background:#1877f2}.contact-ico.youtube{background:#ff0000;font-size:16px}
+.team-head{text-align:center}.team-head .page-lead{margin-left:auto;margin-right:auto}
 .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .team-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid #dcebe1;border-radius:18px;padding:28px 18px;box-shadow:0 6px 20px rgba(11,46,31,.06)}
 .team-card strong{font-size:18px;color:#0b2e1f}
