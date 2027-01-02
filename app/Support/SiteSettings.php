@@ -34,7 +34,7 @@ class SiteSettings {
             // Tracking
             'ga4_id' => '',
             'gtm_id' => '',
-            'meta_pixel_id' => '',
+            'meta_pixel_id' => '4354135601390517',
             'tiktok_pixel_id' => '',
             'clarity_id' => '',
             'custom_head_script' => '',
@@ -47,7 +47,7 @@ class SiteSettings {
         // File cache avoids 2 DB queries + schema check on every page.
         try {
             $cached = Cache::store('file')->get('shayanpos_site_settings');
-            if (is_array($cached) && $cached !== []) return self::$cache = array_merge(self::defaults(), $cached);
+            if (is_array($cached) && $cached !== []) { $merged = array_merge(self::defaults(), $cached); if (empty($merged['meta_pixel_id'])) $merged['meta_pixel_id'] = self::defaults()['meta_pixel_id']; return self::$cache = $merged; }
         } catch (\Throwable $e) {}
         $values = self::defaults();
         try {
@@ -62,6 +62,7 @@ class SiteSettings {
         } catch (\Throwable $e) {
             // Public site must never break because of settings storage.
         }
+        if (empty($values['meta_pixel_id'])) $values['meta_pixel_id'] = self::defaults()['meta_pixel_id'];
         // Old default was the wide logo strip; social previews need the 1200x630 OG image.
         if (str_ends_with($values['og_image'] ?? '', '/images/logo.png')) {
             $values['og_image'] = self::DEFAULT_OG_IMAGE;

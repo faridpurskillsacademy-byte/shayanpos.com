@@ -202,7 +202,7 @@ $quotes=[
 <div class="sec-head"><span class="eyebrow">অর্ডার / যোগাযোগ</span>
 <h2>আজই <span class="hl">শুরু করুন</span></h2>
 <p>ফর্মটি পূরণ করুন, আমরা কল করে বিস্তারিত জানিয়ে দেব।</p></div>
-@if(session('lead_success'))<div class="alert" role="status" id="leadSuccess" style="text-align:center;font-size:1.08rem;margin:0 0 20px">✅ {{ session('lead_success') }}<br><span style="font-weight:600">জরুরি হলে <a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ মেসেজ করুন</a></span></div>@endif
+@if(session('lead_success'))<script>if(window.fbq){fbq('track','Lead');}</script><div class="alert" role="status" id="leadSuccess" style="text-align:center;font-size:1.08rem;margin:0 0 20px">✅ {{ session('lead_success') }}<br><span style="font-weight:600">জরুরি হলে <a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ মেসেজ করুন</a></span></div>@endif
 @if($errors->any())<div class="alert" role="alert" id="leadError" style="background:linear-gradient(120deg,#ffe3e3,#ffd2d2);border-color:#f2a3a3;color:#8c1d1d;margin:0 0 20px">⚠️ ফর্মটি পাঠানো যায়নি:<ul style="margin:6px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form method="post" action="/lead" class="form two-col" id="orderForm" novalidate>@csrf
 <div class="chosen-package full" id="chosenPackage" aria-live="polite">
