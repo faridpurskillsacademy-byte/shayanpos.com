@@ -4,9 +4,11 @@
 @section('content')
 @php($en = app()->getLocale() === 'en')
 <section class="page-wrap">
+<div class="contact-head">
 <p class="eyebrow">{{ $en ? 'Contact Us' : 'যোগাযোগ করুন' }}</p>
 <h1>{{ $en ? 'Talk to the ShayanPOS team' : 'ShayanPOS টিমের সাথে কথা বলুন' }}</h1>
 <p class="page-lead">{{ $en ? 'Questions about pricing, demo, installation or support? Reach us on any channel below — we usually reply within a few hours on working days.' : 'প্রাইসিং, ডেমো, ইনস্টলেশন বা সাপোর্ট নিয়ে প্রশ্ন আছে? নিচের যেকোনো মাধ্যমে যোগাযোগ করুন — কর্মদিবসে সাধারণত কয়েক ঘণ্টার মধ্যে উত্তর দিই।' }}</p>
+</div>
 <div class="contact-grid">
 <a class="contact-card" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener"><span class="contact-ico whatsapp">✆</span><strong>WhatsApp</strong><span>+8801306968286</span><small>{{ $en ? 'Fastest reply — tap to chat' : 'সবচেয়ে দ্রুত উত্তর — চ্যাট শুরু করুন' }}</small></a>
 <a class="contact-card" href="mailto:{{ config('shayanpos.contact_email') }}"><span class="contact-ico mail">✉</span><strong>{{ $en ? 'Email' : 'ই-মেইল' }}</strong><span>{{ config('shayanpos.contact_email') }}</span><small>{{ $en ? 'For orders, invoices and support' : 'অর্ডার, ইনভয়েস ও সাপোর্টের জন্য' }}</small></a>
