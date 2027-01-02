@@ -41,7 +41,11 @@
 <main>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer><div class="foot-grid">
 <div class="foot-col foot-brand"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
-<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে। অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p></div>
+<p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে। অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p>
+<div class="foot-social">
+<a class="foot-social-link facebook" href="https://www.facebook.com/shayanposbd" target="_blank" rel="noopener" aria-label="Shayan POS Facebook Page" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg></a>
+<a class="foot-social-link youtube" href="https://www.youtube.com/@ShayanPOSBD" target="_blank" rel="noopener" aria-label="Shayan POS YouTube Channel" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/></svg></a>
+</div></div>
 <div class="foot-col"><h4>দ্রুত লিংক</h4><ul>
 <li><a href="/#features">ফিচার</a></li><li><a href="/#demo">ডেমো</a></li><li><a href="/#pricing">প্রাইসিং</a></li>
 <li><a href="/#faq">জিজ্ঞাসা</a></li><li><a href="/#order">অর্ডার করুন</a></li></ul></div>
@@ -50,8 +54,7 @@
 <li><a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ কথা বলুন ↗</a></li>
 <li><a href="https://demo.shayanpos.com" target="_blank" rel="noopener">POS ডেমো দেখুন ↗</a></li>
 <li><a href="https://shopdemo.shayanpos.com" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো ↗</a></li>
-<li><a href="https://www.facebook.com/shayanposbd" target="_blank" rel="noopener">Facebook পেজ ↗</a></li>
-<li><a href="https://www.youtube.com/@ShayanPOSBD" target="_blank" rel="noopener">YouTube চ্যানেল ↗</a></li></ul>
+</ul>
 <p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট:<br><a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></div>
 <div class="foot-col foot-policy"><h4>পলিসি</h4><ul>
 <li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li></ul></div>
