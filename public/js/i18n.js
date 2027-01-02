@@ -4,7 +4,7 @@
 var D={
 /* nav / layout / footer */
 "ফিচার":"Features","ডেমো":"Demo","প্রাইসিং":"Pricing","জিজ্ঞাসা":"FAQ","লগইন":"Login","লগআউট":"Logout","ড্যাশবোর্ড":"Dashboard",
-"অর্ডার করুন":"Order Now","দ্রুত লিংক":"Quick Links","যোগাযোগ":"Contact","পলিসি":"Policy","প্রাইভেসি পলিসি":"Privacy Policy",
+"অর্ডার করুন":"Order Now","দ্রুত লিংক":"Quick Links","যোগাযোগ":"Contact","পলিসি":"Policy","প্রাইভেসি পলিসি":"Privacy Policy","যোগাযোগ করুন":"Contact Us","আমাদের টিম":"Our Team",
 "শর্তাবলি":"Terms","রিফান্ড পলিসি":"Refund Policy","সর্বস্বত্ব সংরক্ষিত।":"All rights reserved.","সর্বস্বত্ব সংরক্ষিত":"All rights reserved",
 "হোস্টিং ও ডোমেইন সাপোর্ট:":"Hosting & domain support:","WhatsApp-এ কথা বলুন":"Chat on WhatsApp","POS ডেমো দেখুন":"View POS Demo",
 "POS + ওয়েবসাইট ডেমো":"POS + Website Demo","মেনু":"Menu","ওয়েবসাইট দেখুন":"View Website","আমার প্রোফাইল":"My Profile",
