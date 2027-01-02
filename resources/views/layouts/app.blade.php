@@ -49,7 +49,9 @@
 <li><a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a></li>
 <li><a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ কথা বলুন ↗</a></li>
 <li><a href="https://demo.shayanpos.com" target="_blank" rel="noopener">POS ডেমো দেখুন ↗</a></li>
-<li><a href="https://shopdemo.shayanpos.com" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো ↗</a></li></ul>
+<li><a href="https://shopdemo.shayanpos.com" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো ↗</a></li>
+<li><a href="https://www.facebook.com/shayanposbd" target="_blank" rel="noopener">Facebook পেজ ↗</a></li>
+<li><a href="https://www.youtube.com/@ShayanPOSBD" target="_blank" rel="noopener">YouTube চ্যানেল ↗</a></li></ul>
 <p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট:<br><a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></div>
 <div class="foot-col foot-policy"><h4>পলিসি</h4><ul>
 <li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li></ul></div>
