@@ -391,3 +391,6 @@ padding:11px 24px;cursor:pointer;white-space:nowrap;transition:background .2s,co
 .page-note a{color:#14532d;font-weight:700}
 @media(max-width:900px){.contact-grid{grid-template-columns:repeat(2,1fr)}.team-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.contact-grid,.team-grid{grid-template-columns:1fr}.page-wrap{padding:40px 16px 56px}}
+
+.team-photo{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid #dcfce7;margin-bottom:12px;background:#e8f5ec}
+@media(max-width:640px){.team-photo{width:96px;height:96px}}
