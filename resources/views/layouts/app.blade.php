@@ -55,7 +55,7 @@
 </ul>
 <h4 class="foot-h2">হোস্টিং ও ডোমেইন সাপোর্ট</h4><p class="fwh-link"><a class="foot-contact-link fwh-contact-link" href="https://faridpurwebhost.com" target="_blank" rel="noopener" aria-label="Faridpur Web Host"><span class="foot-contact-icon cloud"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 19a4.5 4.5 0 0 1-.42-8.98 6 6 0 0 1 11.58-1.26A4.75 4.75 0 0 1 17.5 19h-11Z"/></svg></span><span>Faridpur Web Host ↗</span></a></p></div>
 <div class="foot-col foot-policy"><h4>পলিসি</h4><ul>
-<li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li></ul></div>
+<li><a href="/privacy">প্রাইভেসি পলিসি</a></li><li><a href="/terms">শর্তাবলি</a></li><li><a href="/refund">রিফান্ড পলিসি</a></li><li><a href="/contact">যোগাযোগ করুন</a></li><li><a href="/team">আমাদের টিম</a></li></ul></div>
 </div><div class="foot-bottom"><p>© {{ date('Y') }} ShayanPOS. সর্বস্বত্ব সংরক্ষিত।</p>
 <p>দোকানের হিসাব, স্টক আর বিল — সব এক সফটওয়্যারে।</p></div></footer>
 <script>
