@@ -221,8 +221,12 @@ footer .foot-contact-link{display:inline-flex;align-items:center;gap:10px;word-b
 .foot-contact-icon svg{width:19px;height:19px;fill:currentColor;display:block}
 footer .foot-contact-link:hover .foot-contact-icon{transform:translateY(-1px)}
 footer .foot-contact-link:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:8px}
-footer .fwh-link{margin:0;color:#a9d8bc;font-size:14px;line-height:1.6}
-footer .fwh-link a{color:var(--lime);font-weight:700}
+footer .fwh-link{margin:0;color:#fff;font-size:15px;line-height:1.6}
+footer .fwh-link a{color:#fff;font-weight:700}
+footer .fwh-link a:hover{color:#fff;text-decoration:underline}
+.foot-contact-icon.cloud{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff}
+.foot-contact-icon.cloud svg{width:21px;height:21px;fill:#fff}
+footer .fwh-contact-link:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:8px}
 .foot-bottom{max-width:1180px;margin:34px auto 0;padding-top:18px;border-top:1px solid rgba(217,239,225,.22);
 display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#a9d8bc;font-size:14px}
 .foot-bottom p{margin:0}
