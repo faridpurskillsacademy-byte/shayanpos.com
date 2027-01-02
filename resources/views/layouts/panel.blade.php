@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield('title','ShayanPOS ড্যাশবোর্ড')</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ config('shayanpos.version') }}-sidebar1"></head>
 <body>
@@ -113,5 +113,5 @@ const pBtn=document.getElementById('profileBtn'),pDrop=document.getElementById('
 pBtn.addEventListener('click',e=>{e.stopPropagation();const open=pDrop.hidden;pDrop.hidden=!open;pBtn.setAttribute('aria-expanded',open);document.getElementById('profileMenu').classList.toggle('open',open);});
 document.addEventListener('click',e=>{if(!document.getElementById('profileMenu').contains(e.target)){pDrop.hidden=true;pBtn.setAttribute('aria-expanded','false');document.getElementById('profileMenu').classList.remove('open');}});
 </script>
-@if(app()->getLocale()==='en')<script src="{{ asset('js/i18n.js') }}?v={{ config('shayanpos.version') }}"></script>@endif
+@if(app()->getLocale()==='en')<script defer src="{{ asset('js/i18n.js') }}?v={{ config('shayanpos.version') }}"></script>@endif
 </body></html>

@@ -25,13 +25,13 @@
 @if($seo['clarity_id'])<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","{{ $seo['clarity_id'] }}");</script>@endif
 @if($seo['custom_head_script']){!! $seo['custom_head_script'] !!}@endif
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('shayanpos.version') }}"></head>
+<link rel="preload" as="style" href="{{ asset('css/app.css') }}?v={{ config('shayanpos.version') }}"><link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ config('shayanpos.version') }}"></head>
 <body>
 @if($seo['gtm_id'])<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $seo['gtm_id'] }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>@endif
 @if($seo['meta_pixel_id'])<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $seo['meta_pixel_id'] }}&ev=PageView&noscript=1" alt=""></noscript>@endif
-<div class="topwrap"><header class="top"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
+<div class="topwrap"><header class="top"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo" width="38" height="38" fetchpriority="high" decoding="async">Shayan<span>POS</span></a>
 <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
 <nav id="mainnav"><a href="/#features">ফিচার</a><a href="/#demo">ডেমো</a><a href="/#pricing">প্রাইসিং</a><a href="/#faq">জিজ্ঞাসা</a>
 @auth <a href="{{ auth()->user()->role==='admin' ? '/admin' : '/client' }}">ড্যাশবোর্ড</a>
@@ -40,7 +40,7 @@
 @include('partials.lang-switcher')<a class="btn lime" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp</a></nav></header></div>
 <main>@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif @yield('content')</main>
 <footer><div class="foot-grid">
-<div class="foot-col foot-brand"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo">Shayan<span>POS</span></a>
+<div class="foot-col foot-brand"><a class="logo" href="/"><img class="logo-mark" src="{{ asset('images/logo-mark.svg') }}" alt="ShayanPOS logo" width="38" height="38" loading="lazy" decoding="async">Shayan<span>POS</span></a>
 <p><strong>ShayanPOS</strong> — দোকানের হিসাব, স্টক আর বিল, সব এক সফটওয়্যারে। অফলাইন দোকানের জন্য শুধু POS, আর অনলাইন দোকানের জন্য POS + ওয়েবসাইট।</p>
 <div class="foot-social">
 <a class="foot-social-link facebook" href="https://www.facebook.com/shayanposbd" target="_blank" rel="noopener" aria-label="Shayan POS Facebook Page" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg></a>
@@ -74,5 +74,5 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 });
 </script>
 @if($seo['custom_body_script']){!! $seo['custom_body_script'] !!}@endif
-@if(app()->getLocale()==='en')<script src="{{ asset('js/i18n.js') }}?v={{ config('shayanpos.version') }}"></script>@endif
+@if(app()->getLocale()==='en')<script defer src="{{ asset('js/i18n.js') }}?v={{ config('shayanpos.version') }}"></script>@endif
 </body></html>

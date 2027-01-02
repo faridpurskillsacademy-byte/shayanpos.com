@@ -179,7 +179,7 @@ $quotes=[
 @endphp
 @foreach($quotes as [$q,$who,$where,$avatar])
 <article class="card quote"><div class="stars">★★★★★</div><p>“{{ $q }}”</p>
-<div class="q-who"><img class="q-ava" src="{{ asset('images/testimonials/'.$avatar) }}" alt="{{ $who }}" width="52" height="52" loading="lazy">
+<div class="q-who"><img class="q-ava" src="{{ asset('images/testimonials/'.$avatar) }}" alt="{{ $who }}" width="52" height="52" loading="lazy" decoding="async">
 <div><b>{{ $who }}</b><small>{{ $where }}</small></div></div></article>
 @endforeach
 </div>

@@ -2,6 +2,7 @@
 namespace App\Support;
 use App\Models\SiteSetting;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class SiteSettings {
@@ -43,6 +44,11 @@ class SiteSettings {
 
     public static function all(): array {
         if (self::$cache !== null) return self::$cache;
+        // File cache avoids 2 DB queries + schema check on every page.
+        try {
+            $cached = Cache::store('file')->get('shayanpos_site_settings');
+            if (is_array($cached) && $cached !== []) return self::$cache = array_merge(self::defaults(), $cached);
+        } catch (\Throwable $e) {}
         $values = self::defaults();
         try {
             self::ensureTable();
@@ -60,6 +66,7 @@ class SiteSettings {
         if (str_ends_with($values['og_image'] ?? '', '/images/logo.png')) {
             $values['og_image'] = self::DEFAULT_OG_IMAGE;
         }
+        try { Cache::store('file')->put('shayanpos_site_settings', $values, 3600); } catch (\Throwable $e) {}
         return self::$cache = $values;
     }
 
@@ -106,6 +113,7 @@ class SiteSettings {
             SiteSetting::updateOrCreate(['key' => $key], ['value' => $data[$key] ?? '']);
         }
         self::$cache = null;
+        try { Cache::store('file')->forget('shayanpos_site_settings'); } catch (\Throwable $e) {}
     }
 
     private static function ensureTable(): void {
