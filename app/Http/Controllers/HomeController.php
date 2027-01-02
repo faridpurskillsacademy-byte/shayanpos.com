@@ -3,6 +3,8 @@ namespace App\Http\Controllers;
 use App\Models\Lead; use Illuminate\Http\Request; use App\Support\SiteSettings;
 class HomeController extends Controller {
     public function index() { return view('home', ['products' => config('shayanpos.products')]); }
+    public function contact() { return view('contact'); }
+    public function team() { return view('team'); }
 
     /**
      * Serves the admin-uploaded OG image (stored in DB as data URI,
@@ -54,7 +56,7 @@ class HomeController extends Controller {
     }
     public function sitemap() {
         $base = rtrim(SiteSettings::get('canonical_base') ?: url('/'), '/');
-        $urls = [['/', '1.0'], ['/privacy', '0.5'], ['/terms', '0.5'], ['/refund', '0.5']];
+        $urls = [['/', '1.0'], ['/privacy', '0.5'], ['/terms', '0.5'], ['/refund', '0.5'], ['/contact', '0.8'], ['/team', '0.7']];
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($urls as [$path, $priority]) {
             $xml .= "\n<url><loc>".e($base.$path)."</loc><changefreq>weekly</changefreq><priority>{$priority}</priority></url>";
