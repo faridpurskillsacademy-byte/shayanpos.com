@@ -212,6 +212,14 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 footer a{color:#eafff1;text-decoration:none;font-weight:600}
 footer a:hover{color:var(--lime);text-decoration:underline}
 footer .foot-note{color:#a9d8bc;font-size:14px}
+footer .foot-contact{gap:12px}
+footer .foot-contact-link{display:inline-flex;align-items:center;gap:10px;word-break:break-all}
+.foot-contact-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.foot-contact-icon.mail{background:#0ea5e9}
+.foot-contact-icon.whatsapp{background:#25d366}
+.foot-contact-icon svg{width:19px;height:19px;fill:currentColor;display:block}
+footer .foot-contact-link:hover .foot-contact-icon{transform:translateY(-1px)}
+footer .foot-contact-link:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:8px}
 footer .fwh-link{margin-top:20px;color:#a9d8bc;font-size:14px;line-height:1.6}
 footer .fwh-link a{color:var(--lime);font-weight:700}
 .foot-bottom{max-width:1180px;margin:34px auto 0;padding-top:18px;border-top:1px solid rgba(217,239,225,.22);

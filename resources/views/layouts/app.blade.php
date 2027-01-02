@@ -49,11 +49,9 @@
 <div class="foot-col"><h4>দ্রুত লিংক</h4><ul>
 <li><a href="/#features">ফিচার</a></li><li><a href="/#demo">ডেমো</a></li><li><a href="/#pricing">প্রাইসিং</a></li>
 <li><a href="/#faq">জিজ্ঞাসা</a></li><li><a href="/#order">অর্ডার করুন</a></li></ul></div>
-<div class="foot-col"><h4>যোগাযোগ</h4><ul>
-<li><a href="mailto:{{ config('shayanpos.contact_email') }}">{{ config('shayanpos.contact_email') }}</a></li>
-<li><a href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener">WhatsApp-এ কথা বলুন ↗</a></li>
-<li><a href="https://demo.shayanpos.com" target="_blank" rel="noopener">POS ডেমো দেখুন ↗</a></li>
-<li><a href="https://shopdemo.shayanpos.com" target="_blank" rel="noopener">POS + ওয়েবসাইট ডেমো ↗</a></li>
+<div class="foot-col"><h4>যোগাযোগ</h4><ul class="foot-contact">
+<li><a class="foot-contact-link" href="mailto:{{ config('shayanpos.contact_email') }}"><span class="foot-contact-icon mail"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm9 7.4L4.2 7h15.6L12 12.4Z"/></svg></span><span>{{ config('shayanpos.contact_email') }}</span></a></li>
+<li><a class="foot-contact-link" href="https://wa.me/{{ config('shayanpos.whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp +{{ config('shayanpos.whatsapp') }}"><span class="foot-contact-icon whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></span><span>+{{ config('shayanpos.whatsapp') }}</span></a></li>
 </ul>
 <p class="fwh-link">হোস্টিং ও ডোমেইন সাপোর্ট:<br><a href="https://faridpurwebhost.com" target="_blank" rel="noopener">Faridpur Web Host ↗</a></p></div>
 <div class="foot-col foot-policy"><h4>পলিসি</h4><ul>
