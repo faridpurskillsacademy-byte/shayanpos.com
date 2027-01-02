@@ -1,0 +1,24 @@
+@extends('layouts.app')
+@section('title', app()->getLocale()==='en' ? 'Our Team — ShayanPOS' : 'আমাদের টিম — ShayanPOS')
+@section('description', app()->getLocale()==='en' ? 'Meet the ShayanPOS team — developers, designers, SEO, video and marketing specialists from Faridpur, Bangladesh.' : 'ShayanPOS টিমের সাথে পরিচিত হোন — ফরিদপুর, বাংলাদেশের ডেভেলপার, ডিজাইনার, SEO, ভিডিও ও মার্কেটিং বিশেষজ্ঞরা।')
+@section('content')
+@php($en = app()->getLocale() === 'en')
+<section class="page-wrap">
+<p class="eyebrow">{{ $en ? 'Our Team' : 'আমাদের টিম' }}</p>
+<h1>{{ $en ? 'The people behind ShayanPOS' : 'ShayanPOS-এর পেছনের মানুষগুলো' }}</h1>
+<p class="page-lead">{{ $en ? 'A small, focused team from Faridpur building POS and online-shop software for Bangladeshi businesses — development, design, SEO, video and marketing, all in-house.' : 'ফরিদপুরের ছোট্ট কিন্তু মনোযোগী একটি টিম — বাংলাদেশি ব্যবসার জন্য POS ও অনলাইন শপ সফটওয়্যার বানাচ্ছি। ডেভেলপমেন্ট, ডিজাইন, SEO, ভিডিও ও মার্কেটিং — সবই নিজেদের টিমে।' }}</p>
+<div class="team-grid">
+<div class="team-card"><span class="team-avatar">MR</span><strong>Md. Rabby Islam</strong><span>{{ $en ? 'Founder & Team Lead' : 'প্রতিষ্ঠাতা ও টিম লিড' }}</span></div>
+<div class="team-card"><span class="team-avatar">JI</span><strong>Johorul Islam</strong><span>{{ $en ? 'Web Developer' : 'ওয়েব ডেভেলপার' }}</span></div>
+<div class="team-card"><span class="team-avatar">RH</span><strong>Riad Hasan</strong><span>{{ $en ? 'WordPress Developer' : 'WordPress ডেভেলপার' }}</span></div>
+<div class="team-card"><span class="team-avatar">BA</span><strong>Benjir Ahammad</strong><span>{{ $en ? 'Laravel Developer' : 'Laravel ডেভেলপার' }}</span></div>
+<div class="team-card"><span class="team-avatar">TT</span><strong>Tanvir Rahman Tisan</strong><span>{{ $en ? 'Web Developer' : 'ওয়েব ডেভেলপার' }}</span></div>
+<div class="team-card"><span class="team-avatar">AT</span><strong>Ajmir Hossain Tuhin</strong><span>{{ $en ? 'SEO Expert' : 'SEO এক্সপার্ট' }}</span></div>
+<div class="team-card"><span class="team-avatar">AH</span><strong>Anisul Haque</strong><span>{{ $en ? 'Graphic, UI/UX & Video Editor' : 'গ্রাফিক, UI/UX ও ভিডিও এডিটর' }}</span></div>
+<div class="team-card"><span class="team-avatar">SS</span><strong>Sheikh Sohel</strong><span>{{ $en ? 'Video Editor' : 'ভিডিও এডিটর' }}</span></div>
+<div class="team-card"><span class="team-avatar">MI</span><strong>Mortazul Islam</strong><span>{{ $en ? 'Marketing Expert' : 'মার্কেটিং এক্সপার্ট' }}</span></div>
+</div>
+<div class="page-cta"><div><h2>{{ $en ? 'Work with us' : 'আমাদের সাথে কাজ করুন' }}</h2><p>{{ $en ? 'Tell us about your shop and we will suggest the right package.' : 'আপনার দোকানের কথা বলুন, সঠিক প্যাকেজটি সাজেস্ট করে দেব।' }}</p></div>
+<div class="page-cta-btns"><a class="btn lime" href="/contact">{{ $en ? 'Contact Us' : 'যোগাযোগ করুন' }}</a><a class="btn ghost" href="/#pricing">{{ $en ? 'See Pricing' : 'প্রাইসিং দেখুন' }}</a></div></div>
+</section>
+@endsection
